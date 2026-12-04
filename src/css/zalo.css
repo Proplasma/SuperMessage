@@ -1,4 +1,4 @@
-/* Zalo UI Simulation (Dark default + Light mode + Chat Color Themes) */
+/* Zalo Android UI Simulation */
 .zalo-app {
   display: flex;
   flex-direction: column;
@@ -9,15 +9,15 @@
 
 [data-theme="dark"] .zalo-app {
   --zalo-bg: #12161c;
-  --zalo-header-bg: #1a212b;
+  --zalo-header-bg: #18202a;
   --zalo-header-text: #ffffff;
-  --zalo-chat-bg: #0e1217;
+  --zalo-chat-bg: #0c1016;
   --zalo-input: #222933;
   --zalo-text: #eef1f5;
   --zalo-sub: #8e9aa8;
   --zalo-incoming: #1f2732;
   --zalo-incoming-border: rgba(255, 255, 255, 0.06);
-  --zalo-border: rgba(255, 255, 255, 0.08);
+  --zalo-border: rgba(255, 255, 255, 0.07);
 }
 
 [data-theme="light"] .zalo-app {
@@ -30,7 +30,7 @@
   --zalo-sub: #6b7280;
   --zalo-incoming: #ffffff;
   --zalo-incoming-border: rgba(0, 0, 0, 0.08);
-  --zalo-border: rgba(0, 0, 0, 0.08);
+  --zalo-border: rgba(0, 0, 0, 0.07);
 }
 
 /* Chat Color Themes */
@@ -47,7 +47,7 @@
 .zalo-header {
   background: var(--zalo-header-bg);
   color: var(--zalo-header-text);
-  padding: 10px 14px;
+  padding: 9px 14px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -58,7 +58,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 7px 10px;
   color: rgba(255, 255, 255, 0.9);
@@ -92,12 +92,22 @@
 /* Filter Strip */
 .zalo-sub-tabs {
   display: flex;
-  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
   padding: 10px 16px 8px;
   border-bottom: 1px solid var(--zalo-border);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--zalo-sub);
+}
+
+.zalo-sub-tab-group {
+  display: flex;
+  gap: 20px;
+}
+
+.zalo-sub-tab {
+  cursor: pointer;
 }
 
 .zalo-sub-tab.active {
@@ -136,8 +146,8 @@
 
 .zalo-avatar-wrap {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   flex-shrink: 0;
 }
 
@@ -150,9 +160,8 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 17px;
+  font-size: 18px;
   color: #fff;
-  background: linear-gradient(135deg, #0068ff, #00a8ff);
 }
 
 .zalo-online-dot {
@@ -237,12 +246,13 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 8px 6px 6px;
+  padding: 7px 6px 5px;
   border-top: 1px solid var(--zalo-border);
   background: var(--zalo-bg);
 }
 
 .zalo-tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -252,11 +262,30 @@
   border: none;
   background: transparent;
   cursor: pointer;
+  min-width: 56px;
 }
 
 .zalo-tab.active {
   color: #0068ff;
   font-weight: 600;
+}
+
+.zalo-tab-badge {
+  position: absolute;
+  top: -3px;
+  right: 11px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--zalo-bg);
 }
 
 /* Thread View */
@@ -304,7 +333,7 @@
 .zalo-thread-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding-right: 4px;
 }
 
@@ -361,6 +390,15 @@
   opacity: 0.65;
 }
 
+.zalo-status-pill {
+  align-self: flex-end;
+  font-size: 10.5px;
+  color: var(--zalo-sub);
+  background: rgba(128, 128, 128, 0.16);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
 .zalo-img-bubble {
   max-width: 210px;
   border-radius: 12px;
@@ -402,9 +440,21 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   background: var(--zalo-bg);
   border-top: 1px solid var(--zalo-border);
+}
+
+.zalo-composer-icon {
+  border: none;
+  background: transparent;
+  color: var(--zalo-sub);
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 .zalo-composer-input {
@@ -424,5 +474,5 @@
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  padding: 6px 8px;
+  padding: 4px 8px;
 }

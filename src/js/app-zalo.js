@@ -1,7 +1,17 @@
 /**
- * Interactive Zalo Simulator (Vietnamese)
+ * Interactive Zalo Android Simulator (Vietnamese)
  */
 (function (global) {
+  const AVATAR_PALETTES = [
+    'linear-gradient(135deg, #0068ff, #00a8ff)',
+    'linear-gradient(135deg, #059669, #34d399)',
+    'linear-gradient(135deg, #e11d48, #fb7185)',
+    'linear-gradient(135deg, #7c3aed, #a78bfa)',
+    'linear-gradient(135deg, #ea580c, #fb923c)',
+    'linear-gradient(135deg, #0284c7, #38bdf8)',
+    'linear-gradient(135deg, #db2777, #f472b6)'
+  ];
+
   let rootEl = null;
   let sessionConvs = [];
   let activeConvId = null;
@@ -16,11 +26,20 @@
       .replace(/"/g, '&quot;');
   }
 
+  function colorFor(name) {
+    let hash = 0;
+    for (let i = 0; i < (name || '').length; i++) {
+      hash = (hash * 31 + name.charCodeAt(i)) | 0;
+    }
+    return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
+  }
+
   function avatarHtml(conv) {
     const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
+    const bg = colorFor(conv.contactName);
     const img = conv.avatarDataUrl
       ? `<img class="zalo-avatar" src="${esc(conv.avatarDataUrl)}" alt="">`
-      : `<div class="zalo-avatar">${esc(initial)}</div>`;
+      : `<div class="zalo-avatar" style="background:${bg};">${esc(initial)}</div>`;
     const dot = conv.isOnline ? `<span class="zalo-online-dot"></span>` : '';
     return `<div class="zalo-avatar-wrap">${img}${dot}</div>`;
   }
@@ -39,6 +58,7 @@
     const filtered = sessionConvs.filter((c) =>
       c.contactName.toLowerCase().includes(searchQuery.trim().toLowerCase())
     );
+    const totalUnread = sessionConvs.reduce((sum, c) => sum + (Number(c.unreadCount) || 0), 0);
 
     const rowsHtml = filtered
       .map((c) => {
@@ -72,20 +92,24 @@
           <button type="button" class="zalo-header-btn" aria-label="Quét QR">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
           </button>
-          <button type="button" class="zalo-header-btn" aria-label="Thêm">
+          <button type="button" class="zalo-header-btn" id="zalo-theme-toggle" title="Đổi Sáng/Tối">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
         </div>
 
         <div class="zalo-sub-tabs">
-          <span class="zalo-sub-tab active">Ưu tiên</span>
-          <span class="zalo-sub-tab">Khác</span>
+          <div class="zalo-sub-tab-group">
+            <span class="zalo-sub-tab active">Ưu tiên</span>
+            <span class="zalo-sub-tab">Khác</span>
+          </div>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
         </div>
 
         <div class="zalo-chat-list">${rowsHtml || '<div style="text-align:center;padding:24px;color:var(--zalo-sub);font-size:13px;">Không có kết quả</div>'}</div>
 
         <div class="zalo-tab-bar">
           <button type="button" class="zalo-tab active">
+            ${totalUnread > 0 ? `<span class="zalo-tab-badge">${totalUnread > 9 ? '9+' : totalUnread}</span>` : ''}
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
             <span>Tin nhắn</span>
           </button>
@@ -127,6 +151,15 @@
         openConversation(el.getAttribute('data-open-conv'));
       });
     });
+
+    const themeBtn = document.getElementById('zalo-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const appEl = document.getElementById('app');
+        const next = appEl && appEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        global.SMMain.applyTheme(next);
+      });
+    }
   }
 
   function renderThread(conv) {
@@ -171,6 +204,9 @@
       })
       .join('');
 
+    const lastMsg = conv.visibleMessages[conv.visibleMessages.length - 1];
+    const statusPill = lastMsg && lastMsg.direction === 'outgoing' ? '<div class="zalo-status-pill">✓ Đã xem</div>' : '';
+
     const typingHtml = isTyping
       ? `<div class="zalo-row incoming"><div class="zalo-bubble" style="font-style:italic;color:var(--zalo-sub);">Đang soạn tin...</div></div>`
       : '';
@@ -190,17 +226,25 @@
           <div class="zalo-thread-actions">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68A2 2 0 0 1 22 16.92z"/></svg>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </div>
         </div>
 
         <div class="zalo-messages" id="zalo-messages-scroll">
           ${bubblesHtml}
+          ${statusPill}
           ${typingHtml}
         </div>
 
         <form class="zalo-composer" id="zalo-composer-form">
+          <button type="button" class="zalo-composer-icon" aria-label="Emoji">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/></svg>
+          </button>
           <input id="zalo-composer-input" class="zalo-composer-input" type="text" placeholder="Tin nhắn" autocomplete="off">
-          <button type="submit" class="zalo-send-btn">GỬI</button>
+          <button type="button" class="zalo-composer-icon" aria-label="Ảnh">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </button>
+          <button type="submit" id="zalo-send-btn" class="zalo-send-btn">👍</button>
         </form>
       </div>
     `;
@@ -221,15 +265,20 @@
 
     const form = document.getElementById('zalo-composer-form');
     const input = document.getElementById('zalo-composer-input');
+    const sendBtn = document.getElementById('zalo-send-btn');
+
+    input.addEventListener('input', () => {
+      sendBtn.textContent = input.value.trim().length > 0 ? 'GỬI' : '👍';
+    });
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = (input.value || '').trim();
-      if (!text) return;
       conv.visibleMessages.push({
         id: 'live-' + Date.now(),
         type: 'text',
         direction: 'outgoing',
-        text,
+        text: text || '👍',
         imageDataUrl: '',
         displayTime: global.SMTelemetry.getNowHHMM()
       });

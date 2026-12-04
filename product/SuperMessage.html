@@ -544,7 +544,7 @@ input, textarea, select {
 </style>
   <style>
 /* css/messenger.css */
-/* Facebook Messenger UI Simulation (Dark default + Light mode + Chat Color Themes) */
+/* Facebook Messenger Android UI Simulation */
 .msg-app {
   display: flex;
   flex-direction: column;
@@ -556,11 +556,11 @@ input, textarea, select {
 [data-theme="dark"] .msg-app {
   --msg-bg: #000000;
   --msg-surface: #1c1e21;
-  --msg-input: #2c2d30;
+  --msg-input: #232426;
   --msg-text: #f2f3f5;
-  --msg-sub: #9a9da3;
+  --msg-sub: #8e9299;
   --msg-incoming: #26272a;
-  --msg-border: rgba(255, 255, 255, 0.08);
+  --msg-border: rgba(255, 255, 255, 0.07);
 }
 
 [data-theme="light"] .msg-app {
@@ -569,13 +569,13 @@ input, textarea, select {
   --msg-input: #f0f2f5;
   --msg-text: #050505;
   --msg-sub: #65676b;
-  --msg-incoming: #e4e6eb;
-  --msg-border: rgba(0, 0, 0, 0.08);
+  --msg-incoming: #f0f2f5;
+  --msg-border: rgba(0, 0, 0, 0.07);
 }
 
 /* Chat Color Themes */
 .msg-theme-default { --msg-accent: #0084ff; --msg-bubble-out: #0084ff; }
-.msg-theme-berry   { --msg-accent: #a033ff; --msg-bubble-out: linear-gradient(135deg, #8e2de2, #e94057); }
+.msg-theme-berry   { --msg-accent: #a033ff; --msg-bubble-out: linear-gradient(135deg, #7f00ff, #e100ff); }
 .msg-theme-emerald { --msg-accent: #00a86b; --msg-bubble-out: linear-gradient(135deg, #00b09b, #00897b); }
 .msg-theme-sunset  { --msg-accent: #ff5722; --msg-bubble-out: linear-gradient(135deg, #ff512f, #f09819); }
 .msg-theme-ocean   { --msg-accent: #0099ff; --msg-bubble-out: linear-gradient(135deg, #0072ff, #00c6ff); }
@@ -586,21 +586,20 @@ input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px 8px;
+  padding: 10px 16px 6px;
 }
 
 .msg-header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .msg-menu-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
   border: none;
-  background: var(--msg-input);
+  background: transparent;
   color: var(--msg-text);
   display: flex;
   align-items: center;
@@ -609,15 +608,15 @@ input, textarea, select {
 }
 
 .msg-title {
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 700;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.4px;
 }
 
 .msg-header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .msg-icon-btn {
@@ -633,7 +632,7 @@ input, textarea, select {
   cursor: pointer;
 }
 
-/* Search Bar */
+/* Meta AI Search Bar */
 .msg-search-wrap {
   padding: 4px 16px 10px;
 }
@@ -641,11 +640,31 @@ input, textarea, select {
 .msg-search-box {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   background: var(--msg-input);
   border-radius: 999px;
   padding: 8px 14px;
   color: var(--msg-sub);
+}
+
+.msg-meta-ai-ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: conic-gradient(from 180deg, #0084ff, #a033ff, #00c6ff, #0084ff);
+  padding: 2.5px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msg-meta-ai-ring::after {
+  content: '';
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--msg-input);
 }
 
 .msg-search-input {
@@ -661,11 +680,11 @@ input, textarea, select {
   color: var(--msg-sub);
 }
 
-/* Stories / Active Row */
+/* Stories / Notes Row */
 .msg-stories {
   display: flex;
   gap: 14px;
-  padding: 4px 16px 12px;
+  padding: 6px 16px 12px;
   overflow-x: auto;
   flex-shrink: 0;
 }
@@ -675,21 +694,43 @@ input, textarea, select {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  width: 58px;
+  width: 62px;
   flex-shrink: 0;
   cursor: pointer;
+  position: relative;
+}
+
+.msg-note-pill {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--msg-surface);
+  border: 1px solid var(--msg-border);
+  color: var(--msg-text);
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  white-space: nowrap;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .msg-avatar-wrap {
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
 }
 
 .msg-avatar-wrap.sm {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+}
+
+.msg-avatar-wrap.xs {
+  width: 26px;
+  height: 26px;
 }
 
 .msg-avatar {
@@ -701,24 +742,28 @@ input, textarea, select {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 18px;
+  font-size: 19px;
   color: #fff;
-  background: linear-gradient(135deg, #0084ff, #00c6ff);
 }
 
-.msg-avatar-wrap.sm .msg-avatar {
-  font-size: 14px;
-}
+.msg-avatar-wrap.sm .msg-avatar { font-size: 13px; }
+.msg-avatar-wrap.xs .msg-avatar { font-size: 11px; }
 
 .msg-online-dot {
   position: absolute;
   right: 1px;
   bottom: 1px;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #31a24c;
   border: 2.5px solid var(--msg-bg);
+}
+
+.msg-avatar-wrap.sm .msg-online-dot {
+  width: 10px;
+  height: 10px;
+  border-width: 2px;
 }
 
 .msg-story-name {
@@ -727,7 +772,7 @@ input, textarea, select {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 58px;
+  max-width: 62px;
   text-align: center;
 }
 
@@ -735,17 +780,16 @@ input, textarea, select {
 .msg-chat-list {
   flex: 1;
   overflow-y: auto;
-  padding: 2px 8px 12px;
+  padding: 2px 8px 10px;
 }
 
 .msg-chat-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 10px;
+  padding: 8px 10px;
   border-radius: 14px;
   cursor: pointer;
-  transition: background 0.12s ease;
 }
 
 .msg-chat-row:active {
@@ -758,8 +802,8 @@ input, textarea, select {
 }
 
 .msg-chat-name {
-  font-size: 15.5px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 400;
   margin-bottom: 3px;
   white-space: nowrap;
   overflow: hidden;
@@ -773,7 +817,7 @@ input, textarea, select {
 .msg-chat-preview {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   font-size: 13.5px;
   color: var(--msg-sub);
 }
@@ -797,31 +841,71 @@ input, textarea, select {
   flex-shrink: 0;
 }
 
+.msg-seen-mini {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: 8px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.msg-seen-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Bottom Tab Bar */
 .msg-tab-bar {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 8px 10px 6px;
+  padding: 7px 8px 5px;
   border-top: 1px solid var(--msg-border);
   background: var(--msg-bg);
 }
 
 .msg-tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  font-size: 11px;
+  gap: 3px;
+  font-size: 10.5px;
   color: var(--msg-sub);
   border: none;
   background: transparent;
   cursor: pointer;
+  min-width: 58px;
 }
 
 .msg-tab.active {
   color: #0084ff;
   font-weight: 600;
+}
+
+.msg-tab-badge {
+  position: absolute;
+  top: -3px;
+  right: 11px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--msg-bg);
 }
 
 /* Thread View */
@@ -836,14 +920,13 @@ input, textarea, select {
 .msg-thread-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
 }
 
 .msg-back-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
   border: none;
   background: transparent;
   color: var(--msg-accent, #0084ff);
@@ -869,7 +952,7 @@ input, textarea, select {
 .msg-thread-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding-right: 6px;
   color: var(--msg-accent, #0084ff);
 }
@@ -880,21 +963,21 @@ input, textarea, select {
   padding: 12px 12px 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .msg-time-divider {
   text-align: center;
   font-size: 11px;
   color: var(--msg-sub);
-  margin: 6px 0 4px;
+  margin: 8px 0 4px;
 }
 
 .msg-row {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
-  max-width: 82%;
+  gap: 7px;
+  max-width: 78%;
 }
 
 .msg-row.outgoing {
@@ -917,17 +1000,25 @@ input, textarea, select {
 .msg-row.incoming .msg-bubble {
   background: var(--msg-incoming);
   color: var(--msg-text);
-  border-bottom-left-radius: 6px;
+  border-bottom-left-radius: 5px;
 }
 
 .msg-row.outgoing .msg-bubble {
   background: var(--msg-bubble-out, #0084ff);
   color: #ffffff;
-  border-bottom-right-radius: 6px;
+  border-bottom-right-radius: 5px;
+}
+
+.msg-seen-label {
+  align-self: flex-end;
+  font-size: 10.5px;
+  color: var(--msg-sub);
+  margin-top: 2px;
+  margin-right: 4px;
 }
 
 .msg-img-bubble {
-  max-width: 210px;
+  max-width: 215px;
   border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
@@ -1003,8 +1094,8 @@ input, textarea, select {
 .msg-composer {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 7px 10px;
   border-top: 1px solid var(--msg-border);
   background: var(--msg-bg);
 }
@@ -1013,8 +1104,8 @@ input, textarea, select {
   border: none;
   background: transparent;
   color: var(--msg-accent, #0084ff);
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1036,7 +1127,7 @@ input, textarea, select {
 </style>
   <style>
 /* css/zalo.css */
-/* Zalo UI Simulation (Dark default + Light mode + Chat Color Themes) */
+/* Zalo Android UI Simulation */
 .zalo-app {
   display: flex;
   flex-direction: column;
@@ -1047,15 +1138,15 @@ input, textarea, select {
 
 [data-theme="dark"] .zalo-app {
   --zalo-bg: #12161c;
-  --zalo-header-bg: #1a212b;
+  --zalo-header-bg: #18202a;
   --zalo-header-text: #ffffff;
-  --zalo-chat-bg: #0e1217;
+  --zalo-chat-bg: #0c1016;
   --zalo-input: #222933;
   --zalo-text: #eef1f5;
   --zalo-sub: #8e9aa8;
   --zalo-incoming: #1f2732;
   --zalo-incoming-border: rgba(255, 255, 255, 0.06);
-  --zalo-border: rgba(255, 255, 255, 0.08);
+  --zalo-border: rgba(255, 255, 255, 0.07);
 }
 
 [data-theme="light"] .zalo-app {
@@ -1068,7 +1159,7 @@ input, textarea, select {
   --zalo-sub: #6b7280;
   --zalo-incoming: #ffffff;
   --zalo-incoming-border: rgba(0, 0, 0, 0.08);
-  --zalo-border: rgba(0, 0, 0, 0.08);
+  --zalo-border: rgba(0, 0, 0, 0.07);
 }
 
 /* Chat Color Themes */
@@ -1085,7 +1176,7 @@ input, textarea, select {
 .zalo-header {
   background: var(--zalo-header-bg);
   color: var(--zalo-header-text);
-  padding: 10px 14px;
+  padding: 9px 14px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1096,7 +1187,7 @@ input, textarea, select {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 7px 10px;
   color: rgba(255, 255, 255, 0.9);
@@ -1130,12 +1221,22 @@ input, textarea, select {
 /* Filter Strip */
 .zalo-sub-tabs {
   display: flex;
-  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
   padding: 10px 16px 8px;
   border-bottom: 1px solid var(--zalo-border);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--zalo-sub);
+}
+
+.zalo-sub-tab-group {
+  display: flex;
+  gap: 20px;
+}
+
+.zalo-sub-tab {
+  cursor: pointer;
 }
 
 .zalo-sub-tab.active {
@@ -1174,8 +1275,8 @@ input, textarea, select {
 
 .zalo-avatar-wrap {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   flex-shrink: 0;
 }
 
@@ -1188,9 +1289,8 @@ input, textarea, select {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 17px;
+  font-size: 18px;
   color: #fff;
-  background: linear-gradient(135deg, #0068ff, #00a8ff);
 }
 
 .zalo-online-dot {
@@ -1275,12 +1375,13 @@ input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 8px 6px 6px;
+  padding: 7px 6px 5px;
   border-top: 1px solid var(--zalo-border);
   background: var(--zalo-bg);
 }
 
 .zalo-tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1290,11 +1391,30 @@ input, textarea, select {
   border: none;
   background: transparent;
   cursor: pointer;
+  min-width: 56px;
 }
 
 .zalo-tab.active {
   color: #0068ff;
   font-weight: 600;
+}
+
+.zalo-tab-badge {
+  position: absolute;
+  top: -3px;
+  right: 11px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--zalo-bg);
 }
 
 /* Thread View */
@@ -1342,7 +1462,7 @@ input, textarea, select {
 .zalo-thread-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding-right: 4px;
 }
 
@@ -1399,6 +1519,15 @@ input, textarea, select {
   opacity: 0.65;
 }
 
+.zalo-status-pill {
+  align-self: flex-end;
+  font-size: 10.5px;
+  color: var(--zalo-sub);
+  background: rgba(128, 128, 128, 0.16);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
 .zalo-img-bubble {
   max-width: 210px;
   border-radius: 12px;
@@ -1440,9 +1569,21 @@ input, textarea, select {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   background: var(--zalo-bg);
   border-top: 1px solid var(--zalo-border);
+}
+
+.zalo-composer-icon {
+  border: none;
+  background: transparent;
+  color: var(--zalo-sub);
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 .zalo-composer-input {
@@ -1462,7 +1603,7 @@ input, textarea, select {
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  padding: 6px 8px;
+  padding: 4px 8px;
 }
 
 </style>
@@ -1978,6 +2119,7 @@ input, textarea, select {
 /* js/defaults.js */
 /**
  * Pre-loaded Vietnamese Demo Scenarios (1111 Messenger, 2222 Zalo)
+ * Includes realistic secondary chats so the inbox looks authentic.
  */
 (function (global) {
   function createDemoScenarios() {
@@ -2001,71 +2143,109 @@ input, textarea, select {
             unreadCount: 1,
             chatColorTheme: 'berry',
             messages: [
-              {
-                id: 'm1',
-                type: 'text',
-                direction: 'incoming',
-                text: 'Anh ơi mấy giờ về thế? Con đang sốt nhẹ quấy quá nè',
-                imageDataUrl: '',
-                displayTime: '21:15',
-                delaySeconds: 0
-              },
-              {
-                id: 'm2',
-                type: 'text',
-                direction: 'outgoing',
-                text: 'Anh sắp xong rồi, lát anh chạy về liền nha',
-                imageDataUrl: '',
-                displayTime: '21:18',
-                delaySeconds: 0
-              },
-              {
-                id: 'm3',
-                type: 'missed_call',
-                direction: 'incoming',
-                text: 'Cuộc gọi nhỡ',
-                imageDataUrl: '',
-                displayTime: '21:25',
-                delaySeconds: 0
-              },
-              {
-                id: 'm4',
-                type: 'text',
-                direction: 'incoming',
-                text: 'Về ngay đi anh ơi!! Em không tìm thấy hộp thuốc hạ sốt đâu cả 😭',
-                imageDataUrl: '',
-                displayTime: 'auto',
-                delaySeconds: 3
-              }
+              { id: 'm1', type: 'text', direction: 'incoming', text: 'Anh ơi mấy giờ về thế? Con đang sốt nhẹ quấy quá nè', imageDataUrl: '', displayTime: '21:15', delaySeconds: 0 },
+              { id: 'm2', type: 'text', direction: 'outgoing', text: 'Anh sắp xong rồi, lát anh chạy về liền nha', imageDataUrl: '', displayTime: '21:18', delaySeconds: 0 },
+              { id: 'm3', type: 'missed_call', direction: 'incoming', text: 'Cuộc gọi nhỡ', imageDataUrl: '', displayTime: '21:25', delaySeconds: 0 },
+              { id: 'm4', type: 'text', direction: 'incoming', text: 'Về ngay đi anh ơi!! Em không tìm thấy hộp thuốc hạ sốt đâu cả 😭', imageDataUrl: '', displayTime: 'auto', delaySeconds: 3 }
             ]
           },
           {
-            id: 'conv-ban-msg',
+            id: 'conv-me-msg',
+            contactName: 'Mẹ',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: 'Đang hoạt động',
+            unreadCount: 1,
+            chatColorTheme: 'default',
+            messages: [
+              { id: 'm-me-1', type: 'text', direction: 'incoming', text: 'Cuối tuần nhớ đưa cháu về ăn cơm nha con, mẹ mua sẵn cua rồi', imageDataUrl: '', displayTime: '20:40', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-tuan-msg',
             contactName: 'Minh Tuấn',
             avatarDataUrl: '',
-            isOnline: false,
-            statusText: 'Hoạt động 18 phút trước',
+            isOnline: true,
+            statusText: 'Đang hoạt động',
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
-              {
-                id: 'm5',
-                type: 'outgoing',
-                direction: 'outgoing',
-                text: 'Mai gửi anh file báo cáo nhé',
-                imageDataUrl: '',
-                displayTime: '19:40',
-                delaySeconds: 0
-              },
-              {
-                id: 'm6',
-                type: 'text',
-                direction: 'incoming',
-                text: 'Ok anh, sáng mai 9h em gửi ạ',
-                imageDataUrl: '',
-                displayTime: '19:42',
-                delaySeconds: 0
-              }
+              { id: 'm5', type: 'text', direction: 'outgoing', text: 'Mai gửi anh file báo cáo nhé', imageDataUrl: '', displayTime: '19:40', delaySeconds: 0 },
+              { id: 'm6', type: 'text', direction: 'incoming', text: 'Ok anh, sáng mai 9h em gửi ạ', imageDataUrl: '', displayTime: '19:42', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-bongda-msg',
+            contactName: 'Hội Bóng Đá Thứ 7',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: '8 người đang hoạt động',
+            unreadCount: 0,
+            chatColorTheme: 'emerald',
+            messages: [
+              { id: 'm-bd-1', type: 'text', direction: 'incoming', text: 'Tuấn Anh: Tối thứ 7 19h sân Chảo Lửa nhé ae, thiếu 1 chân thủ môn', imageDataUrl: '', displayTime: '18:15', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-nam-msg',
+            contactName: 'Nguyễn Hoàng Nam',
+            avatarDataUrl: '',
+            isOnline: false,
+            statusText: 'Hoạt động 25 phút trước',
+            unreadCount: 0,
+            chatColorTheme: 'ocean',
+            messages: [
+              { id: 'm-nam-1', type: 'text', direction: 'incoming', text: 'Ê tối nay có đi không?', imageDataUrl: '', displayTime: '17:05', delaySeconds: 0 },
+              { id: 'm-nam-2', type: 'text', direction: 'outgoing', text: 'Để tao check lại lịch rồi báo mày nhé', imageDataUrl: '', displayTime: '17:12', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-shop-msg',
+            contactName: 'Sneaker Authentic 247',
+            avatarDataUrl: '',
+            isOnline: false,
+            statusText: 'Thường trả lời trong vài phút',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              { id: 'm-sh-1', type: 'text', direction: 'incoming', text: 'Đơn hàng #4821 của bạn đã bàn giao cho đơn vị vận chuyển ạ.', imageDataUrl: '', displayTime: '15:30', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-vy-msg',
+            contactName: 'Trần Thảo Vy',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: 'Đang hoạt động',
+            unreadCount: 0,
+            chatColorTheme: 'rose',
+            messages: [
+              { id: 'm-vy-1', type: 'text', direction: 'outgoing', text: 'Cảm ơn Vy nhiều nha!', imageDataUrl: '', displayTime: 'Hôm qua', delaySeconds: 0 },
+              { id: 'm-vy-2', type: 'text', direction: 'incoming', text: 'Haha không có gì đâu bạn êi 😆', imageDataUrl: '', displayTime: 'Hôm qua', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-duc-msg',
+            contactName: 'Anh Đức (IT)',
+            avatarDataUrl: '',
+            isOnline: false,
+            statusText: 'Hoạt động 2 giờ trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              { id: 'm-duc-1', type: 'text', direction: 'outgoing', text: 'Em gửi anh cấu hình VPN mới rồi đó ạ', imageDataUrl: '', displayTime: 'Hôm qua', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-bao-msg',
+            contactName: 'Lê Quốc Bảo',
+            avatarDataUrl: '',
+            isOnline: false,
+            statusText: 'Hoạt động 5 giờ trước',
+            unreadCount: 0,
+            chatColorTheme: 'sunset',
+            messages: [
+              { id: 'm-bao-1', type: 'text', direction: 'incoming', text: 'Sáng mai cf không ông ơi?', imageDataUrl: '', displayTime: 'T4', delaySeconds: 0 }
             ]
           }
         ]
@@ -2088,33 +2268,21 @@ input, textarea, select {
             unreadCount: 2,
             chatColorTheme: 'ocean',
             messages: [
-              {
-                id: 'z1',
-                type: 'text',
-                direction: 'incoming',
-                text: 'Em ơi kiểm tra lại giúp anh server khách hàng vừa báo lỗi',
-                imageDataUrl: '',
-                displayTime: '21:10',
-                delaySeconds: 0
-              },
-              {
-                id: 'z2',
-                type: 'missed_call',
-                direction: 'incoming',
-                text: 'Cuộc gọi thoại nhỡ',
-                imageDataUrl: '',
-                displayTime: '21:20',
-                delaySeconds: 0
-              },
-              {
-                id: 'z3',
-                type: 'text',
-                direction: 'incoming',
-                text: 'Gấp lắm rồi em mở máy xử lý ngay nhé, khách đang chờ!',
-                imageDataUrl: '',
-                displayTime: 'auto',
-                delaySeconds: 3
-              }
+              { id: 'z1', type: 'text', direction: 'incoming', text: 'Em ơi kiểm tra lại giúp anh server khách hàng vừa báo lỗi', imageDataUrl: '', displayTime: '21:10', delaySeconds: 0 },
+              { id: 'z2', type: 'missed_call', direction: 'incoming', text: 'Cuộc gọi thoại nhỡ', imageDataUrl: '', displayTime: '21:20', delaySeconds: 0 },
+              { id: 'z3', type: 'text', direction: 'incoming', text: 'Gấp lắm rồi em mở máy xử lý ngay nhé, khách đang chờ!', imageDataUrl: '', displayTime: 'auto', delaySeconds: 3 }
+            ]
+          },
+          {
+            id: 'conv-giadinh-zalo',
+            contactName: 'Gia Đình ❤️',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: '5 thành viên',
+            unreadCount: 3,
+            chatColorTheme: 'rose',
+            messages: [
+              { id: 'z-gd-1', type: 'text', direction: 'incoming', text: 'Bố: Đêm nay trời trở lạnh rồi mọi người nhớ mặc ấm nha', imageDataUrl: '', displayTime: '20:35', delaySeconds: 0 }
             ]
           },
           {
@@ -2122,19 +2290,84 @@ input, textarea, select {
             contactName: 'Team Kỹ Thuật',
             avatarDataUrl: '',
             isOnline: true,
-            statusText: '8 thành viên',
+            statusText: '12 thành viên',
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
-              {
-                id: 'z4',
-                type: 'text',
-                direction: 'incoming',
-                text: 'Mọi người check mail phân công ca trực cuối tuần nha.',
-                imageDataUrl: '',
-                displayTime: '18:05',
-                delaySeconds: 0
-              }
+              { id: 'z4', type: 'text', direction: 'incoming', text: 'Mọi người check mail phân công ca trực cuối tuần nha.', imageDataUrl: '', displayTime: '18:05', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-lan-zalo',
+            contactName: 'Chị Lan Kế Toán',
+            avatarDataUrl: '',
+            isOnline: false,
+            statusText: 'Truy cập 1 giờ trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              { id: 'z-lan-1', type: 'text', direction: 'outgoing', text: 'Em gửi lại chị hoá đơn tháng 11 rồi ạ', imageDataUrl: '', displayTime: '16:45', delaySeconds: 0 },
+              { id: 'z-lan-2', type: 'text', direction: 'incoming', text: 'Ok em, chị nhận được rồi nhé', imageDataUrl: '', displayTime: '16:50', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-kd-zalo',
+            contactName: 'Phòng Kinh Doanh',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: '18 thành viên',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              { id: 'z-kd-1', type: 'text', direction: 'incoming', text: 'Đã chốt lịch họp 8h30 sáng mai ở phòng B2 nha mọi người.', imageDataUrl: '', displayTime: '14:20', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-zalopay-zalo',
+            contactName: 'ZaloPay',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: 'Tài khoản chính thức',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              { id: 'z-zp-1', type: 'text', direction: 'incoming', text: 'Thanh toán thành công 85.000đ tại Highlands Coffee.', imageDataUrl: '', displayTime: '12:30', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-tung-zalo',
+            contactName: 'Anh Tùng Bảo Trì',
+            avatarDataUrl: '',
+            isOnline: false,
+            statusText: 'Truy cập 3 giờ trước',
+            unreadCount: 0,
+            chatColorTheme: 'emerald',
+            messages: [
+              { id: 'z-tung-1', type: 'text', direction: 'outgoing', text: 'Ok anh lát em xuống mở cửa phòng máy', imageDataUrl: '', displayTime: 'Hôm qua', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-dh-zalo',
+            contactName: 'Hội Đồng Hương',
+            avatarDataUrl: '',
+            isOnline: false,
+            statusText: '24 thành viên',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              { id: 'z-dh-1', type: 'text', direction: 'incoming', text: 'Cuối tháng này họp mặt tất niên nhé cả nhà!', imageDataUrl: '', displayTime: 'Hôm qua', delaySeconds: 0 }
+            ]
+          },
+          {
+            id: 'conv-vtp-zalo',
+            contactName: 'Viettel Post',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: 'Tài khoản chính thức',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              { id: 'z-vtp-1', type: 'text', direction: 'incoming', text: 'Bưu gửi VTP982341 đang trên đường giao đến bạn.', imageDataUrl: '', displayTime: 'T4', delaySeconds: 0 }
             ]
           }
         ]
@@ -2152,6 +2385,16 @@ input, textarea, select {
       }
       settings.seededDemo = true;
       await global.SMStorage.saveSettings(settings);
+      return;
+    }
+
+    // Upgrade built-in v1 demos (2 chats -> 9 chats) without touching user-created scenarios
+    const demos = createDemoScenarios();
+    for (const demo of demos) {
+      const match = existing.find((s) => s.id === demo.id);
+      if (match && Array.isArray(match.conversations) && match.conversations.length <= 2) {
+        await global.SMStorage.saveScenario(demo);
+      }
     }
   }
 
@@ -2554,6 +2797,16 @@ input, textarea, select {
  * Interactive Facebook Messenger Simulator (Vietnamese)
  */
 (function (global) {
+  const AVATAR_PALETTES = [
+    'linear-gradient(135deg, #0084ff, #00c6ff)',
+    'linear-gradient(135deg, #8e2de2, #e94057)',
+    'linear-gradient(135deg, #11998e, #38ef7d)',
+    'linear-gradient(135deg, #f953c6, #b91d73)',
+    'linear-gradient(135deg, #fc4a1a, #f7b733)',
+    'linear-gradient(135deg, #396afc, #2948ff)',
+    'linear-gradient(135deg, #00b4db, #0083b0)'
+  ];
+
   let rootEl = null;
   let sessionConvs = [];
   let activeConvId = null;
@@ -2568,45 +2821,81 @@ input, textarea, select {
       .replace(/"/g, '&quot;');
   }
 
+  function colorFor(name) {
+    let hash = 0;
+    for (let i = 0; i < (name || '').length; i++) {
+      hash = (hash * 31 + name.charCodeAt(i)) | 0;
+    }
+    return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
+  }
+
   function avatarHtml(conv, sizeClass) {
     const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
+    const bg = colorFor(conv.contactName);
     const img = conv.avatarDataUrl
       ? `<img class="msg-avatar" src="${esc(conv.avatarDataUrl)}" alt="">`
-      : `<div class="msg-avatar">${esc(initial)}</div>`;
+      : `<div class="msg-avatar" style="background:${bg};">${esc(initial)}</div>`;
     const dot = conv.isOnline ? `<span class="msg-online-dot"></span>` : '';
     return `<div class="msg-avatar-wrap ${sizeClass || ''}">${img}${dot}</div>`;
   }
 
+  function seenMiniHtml(conv) {
+    const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
+    const bg = colorFor(conv.contactName);
+    if (conv.avatarDataUrl) {
+      return `<span class="msg-seen-mini"><img src="${esc(conv.avatarDataUrl)}" alt=""></span>`;
+    }
+    return `<span class="msg-seen-mini" style="background:${bg};">${esc(initial)}</span>`;
+  }
+
   function lastPreview(conv) {
-    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '' };
+    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '', isOutgoing: false };
     const last = conv.visibleMessages[conv.visibleMessages.length - 1];
     let text = last.text || '';
     if (last.type === 'image') text = last.direction === 'outgoing' ? 'Bạn đã gửi 1 ảnh' : 'Đã gửi 1 ảnh';
     else if (last.type === 'missed_call') text = last.text || 'Cuộc gọi nhỡ';
     else if (last.direction === 'outgoing') text = `Bạn: ${text}`;
-    return { text, time: last.displayTime || '' };
+    return { text, time: last.displayTime || '', isOutgoing: last.direction === 'outgoing' };
   }
 
   function renderChatList() {
     const filtered = sessionConvs.filter((c) =>
       c.contactName.toLowerCase().includes(searchQuery.trim().toLowerCase())
     );
+    const totalUnread = sessionConvs.reduce((sum, c) => sum + (c.unreadCount > 0 ? 1 : 0), 0);
 
-    const storiesHtml = sessionConvs
-      .map(
-        (c) => `
-      <div class="msg-story-item" data-open-conv="${esc(c.id)}">
-        ${avatarHtml(c)}
-        <span class="msg-story-name">${esc(c.contactName)}</span>
-      </div>`
-      )
-      .join('');
+    const storiesHtml =
+      `
+      <div class="msg-story-item">
+        <span class="msg-note-pill">Ghi chú...</span>
+        <div class="msg-avatar-wrap">
+          <div class="msg-avatar" style="background:linear-gradient(135deg,#333842,#4e5666);">+</div>
+        </div>
+        <span class="msg-story-name">Ghi chú của bạn</span>
+      </div>` +
+      sessionConvs
+        .slice(0, 6)
+        .map(
+          (c) => `
+        <div class="msg-story-item" data-open-conv="${esc(c.id)}">
+          ${avatarHtml(c)}
+          <span class="msg-story-name">${esc(c.contactName)}</span>
+        </div>`
+        )
+        .join('');
 
     const rowsHtml = filtered
       .map((c) => {
         const prev = lastPreview(c);
         const unreadClass = c.unreadCount > 0 ? 'unread' : '';
         const isTyping = typingConvIds.has(c.id);
+        const rightStatus =
+          c.unreadCount > 0
+            ? '<span class="msg-unread-dot"></span>'
+            : prev.isOutgoing
+            ? seenMiniHtml(c)
+            : '';
+
         return `
         <div class="msg-chat-row ${unreadClass}" data-open-conv="${esc(c.id)}">
           ${avatarHtml(c)}
@@ -2617,7 +2906,7 @@ input, textarea, select {
               ${prev.time ? `<span>· ${esc(prev.time)}</span>` : ''}
             </div>
           </div>
-          ${c.unreadCount > 0 ? '<span class="msg-unread-dot"></span>' : ''}
+          ${rightStatus}
         </div>`;
       })
       .join('');
@@ -2627,7 +2916,7 @@ input, textarea, select {
         <div class="msg-header">
           <div class="msg-header-left">
             <button type="button" class="msg-menu-btn" aria-label="Menu">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
             </button>
             <span class="msg-title">Đoạn chat</span>
           </div>
@@ -2640,8 +2929,8 @@ input, textarea, select {
 
         <div class="msg-search-wrap">
           <div class="msg-search-box">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
-            <input id="msg-search-input" class="msg-search-input" type="search" placeholder="Tìm kiếm" value="${esc(searchQuery)}">
+            <span class="msg-meta-ai-ring" aria-hidden="true"></span>
+            <input id="msg-search-input" class="msg-search-input" type="search" placeholder="Hỏi Meta AI hoặc tìm kiếm" value="${esc(searchQuery)}">
           </div>
         </div>
 
@@ -2651,16 +2940,21 @@ input, textarea, select {
 
         <div class="msg-tab-bar">
           <button type="button" class="msg-tab active">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2C6.48 2 2 6.04 2 11.02c0 2.84 1.46 5.37 3.74 7.03V22l3.43-1.88c.9.25 1.85.38 2.83.38 5.52 0 10-4.04 10-9.02S17.52 2 12 2z"/></svg>
+            ${totalUnread > 0 ? `<span class="msg-tab-badge">${totalUnread}</span>` : ''}
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.04 2 11.02c0 2.84 1.46 5.37 3.74 7.03V22l3.43-1.88c.9.25 1.85.38 2.83.38 5.52 0 10-4.04 10-9.02S17.52 2 12 2z"/></svg>
             <span>Đoạn chat</span>
           </button>
           <button type="button" class="msg-tab">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Tin</span>
+          </button>
+          <button type="button" class="msg-tab">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>Danh bạ</span>
           </button>
           <button type="button" class="msg-tab">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            <span>Tin</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <span>Menu</span>
           </button>
         </div>
       </div>
@@ -2700,10 +2994,19 @@ input, textarea, select {
     const isTyping = typingConvIds.has(conv.id);
 
     const bubblesHtml = conv.visibleMessages
-      .map((m) => {
+      .map((m, idx) => {
         const dirClass = m.direction === 'outgoing' ? 'outgoing' : 'incoming';
-        const timeDiv = m.displayTime ? `<div class="msg-time-divider">${esc(m.displayTime)}</div>` : '';
-        const smallAvatar = m.direction === 'incoming' ? avatarHtml(conv, 'sm') : '';
+        const prev = idx > 0 ? conv.visibleMessages[idx - 1] : null;
+        const showTime = m.displayTime && (!prev || prev.displayTime !== m.displayTime);
+        const timeDiv = showTime ? `<div class="msg-time-divider">${esc(m.displayTime)}</div>` : '';
+        const next = idx < conv.visibleMessages.length - 1 ? conv.visibleMessages[idx + 1] : null;
+        const isLastInGroup = !next || next.direction !== m.direction;
+        const smallAvatar =
+          m.direction === 'incoming'
+            ? isLastInGroup
+              ? avatarHtml(conv, 'xs')
+              : '<div style="width:26px;flex-shrink:0;"></div>'
+            : '';
 
         if (m.type === 'missed_call') {
           return `
@@ -2742,8 +3045,11 @@ input, textarea, select {
       })
       .join('');
 
+    const lastMsg = conv.visibleMessages[conv.visibleMessages.length - 1];
+    const seenHtml = lastMsg && lastMsg.direction === 'outgoing' ? '<div class="msg-seen-label">Đã xem</div>' : '';
+
     const typingHtml = isTyping
-      ? `<div class="msg-row incoming">${avatarHtml(conv, 'sm')}<div class="msg-typing"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>`
+      ? `<div class="msg-row incoming">${avatarHtml(conv, 'xs')}<div class="msg-typing"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>`
       : '';
 
     rootEl.innerHTML = `
@@ -2762,21 +3068,26 @@ input, textarea, select {
           <div class="msg-thread-actions">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
           </div>
         </div>
 
         <div class="msg-messages" id="msg-messages-scroll">
           ${bubblesHtml}
+          ${seenHtml}
           ${typingHtml}
         </div>
 
         <form class="msg-composer" id="msg-composer-form">
+          <button type="button" class="msg-composer-btn" aria-label="Thêm">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+          </button>
           <button type="button" class="msg-composer-btn" aria-label="Ảnh">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           </button>
           <input id="msg-composer-input" class="msg-composer-input" type="text" placeholder="Nhắn tin" autocomplete="off">
-          <button type="submit" class="msg-composer-btn" aria-label="Gửi">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          <button type="submit" id="msg-send-btn" class="msg-composer-btn" aria-label="Gửi">
+            <span style="font-size:18px;">👍</span>
           </button>
         </form>
       </div>
@@ -2798,6 +3109,15 @@ input, textarea, select {
 
     const form = document.getElementById('msg-composer-form');
     const input = document.getElementById('msg-composer-input');
+    const sendBtn = document.getElementById('msg-send-btn');
+
+    input.addEventListener('input', () => {
+      const hasText = input.value.trim().length > 0;
+      sendBtn.innerHTML = hasText
+        ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>'
+        : '<span style="font-size:18px;">👍</span>';
+    });
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = (input.value || '').trim();
@@ -2880,9 +3200,19 @@ input, textarea, select {
   <script>
 /* js/app-zalo.js */
 /**
- * Interactive Zalo Simulator (Vietnamese)
+ * Interactive Zalo Android Simulator (Vietnamese)
  */
 (function (global) {
+  const AVATAR_PALETTES = [
+    'linear-gradient(135deg, #0068ff, #00a8ff)',
+    'linear-gradient(135deg, #059669, #34d399)',
+    'linear-gradient(135deg, #e11d48, #fb7185)',
+    'linear-gradient(135deg, #7c3aed, #a78bfa)',
+    'linear-gradient(135deg, #ea580c, #fb923c)',
+    'linear-gradient(135deg, #0284c7, #38bdf8)',
+    'linear-gradient(135deg, #db2777, #f472b6)'
+  ];
+
   let rootEl = null;
   let sessionConvs = [];
   let activeConvId = null;
@@ -2897,11 +3227,20 @@ input, textarea, select {
       .replace(/"/g, '&quot;');
   }
 
+  function colorFor(name) {
+    let hash = 0;
+    for (let i = 0; i < (name || '').length; i++) {
+      hash = (hash * 31 + name.charCodeAt(i)) | 0;
+    }
+    return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
+  }
+
   function avatarHtml(conv) {
     const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
+    const bg = colorFor(conv.contactName);
     const img = conv.avatarDataUrl
       ? `<img class="zalo-avatar" src="${esc(conv.avatarDataUrl)}" alt="">`
-      : `<div class="zalo-avatar">${esc(initial)}</div>`;
+      : `<div class="zalo-avatar" style="background:${bg};">${esc(initial)}</div>`;
     const dot = conv.isOnline ? `<span class="zalo-online-dot"></span>` : '';
     return `<div class="zalo-avatar-wrap">${img}${dot}</div>`;
   }
@@ -2920,6 +3259,7 @@ input, textarea, select {
     const filtered = sessionConvs.filter((c) =>
       c.contactName.toLowerCase().includes(searchQuery.trim().toLowerCase())
     );
+    const totalUnread = sessionConvs.reduce((sum, c) => sum + (Number(c.unreadCount) || 0), 0);
 
     const rowsHtml = filtered
       .map((c) => {
@@ -2953,20 +3293,24 @@ input, textarea, select {
           <button type="button" class="zalo-header-btn" aria-label="Quét QR">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
           </button>
-          <button type="button" class="zalo-header-btn" aria-label="Thêm">
+          <button type="button" class="zalo-header-btn" id="zalo-theme-toggle" title="Đổi Sáng/Tối">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
         </div>
 
         <div class="zalo-sub-tabs">
-          <span class="zalo-sub-tab active">Ưu tiên</span>
-          <span class="zalo-sub-tab">Khác</span>
+          <div class="zalo-sub-tab-group">
+            <span class="zalo-sub-tab active">Ưu tiên</span>
+            <span class="zalo-sub-tab">Khác</span>
+          </div>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
         </div>
 
         <div class="zalo-chat-list">${rowsHtml || '<div style="text-align:center;padding:24px;color:var(--zalo-sub);font-size:13px;">Không có kết quả</div>'}</div>
 
         <div class="zalo-tab-bar">
           <button type="button" class="zalo-tab active">
+            ${totalUnread > 0 ? `<span class="zalo-tab-badge">${totalUnread > 9 ? '9+' : totalUnread}</span>` : ''}
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
             <span>Tin nhắn</span>
           </button>
@@ -3008,6 +3352,15 @@ input, textarea, select {
         openConversation(el.getAttribute('data-open-conv'));
       });
     });
+
+    const themeBtn = document.getElementById('zalo-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const appEl = document.getElementById('app');
+        const next = appEl && appEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        global.SMMain.applyTheme(next);
+      });
+    }
   }
 
   function renderThread(conv) {
@@ -3052,6 +3405,9 @@ input, textarea, select {
       })
       .join('');
 
+    const lastMsg = conv.visibleMessages[conv.visibleMessages.length - 1];
+    const statusPill = lastMsg && lastMsg.direction === 'outgoing' ? '<div class="zalo-status-pill">✓ Đã xem</div>' : '';
+
     const typingHtml = isTyping
       ? `<div class="zalo-row incoming"><div class="zalo-bubble" style="font-style:italic;color:var(--zalo-sub);">Đang soạn tin...</div></div>`
       : '';
@@ -3071,17 +3427,25 @@ input, textarea, select {
           <div class="zalo-thread-actions">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68A2 2 0 0 1 22 16.92z"/></svg>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </div>
         </div>
 
         <div class="zalo-messages" id="zalo-messages-scroll">
           ${bubblesHtml}
+          ${statusPill}
           ${typingHtml}
         </div>
 
         <form class="zalo-composer" id="zalo-composer-form">
+          <button type="button" class="zalo-composer-icon" aria-label="Emoji">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/></svg>
+          </button>
           <input id="zalo-composer-input" class="zalo-composer-input" type="text" placeholder="Tin nhắn" autocomplete="off">
-          <button type="submit" class="zalo-send-btn">GỬI</button>
+          <button type="button" class="zalo-composer-icon" aria-label="Ảnh">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </button>
+          <button type="submit" id="zalo-send-btn" class="zalo-send-btn">👍</button>
         </form>
       </div>
     `;
@@ -3102,15 +3466,20 @@ input, textarea, select {
 
     const form = document.getElementById('zalo-composer-form');
     const input = document.getElementById('zalo-composer-input');
+    const sendBtn = document.getElementById('zalo-send-btn');
+
+    input.addEventListener('input', () => {
+      sendBtn.textContent = input.value.trim().length > 0 ? 'GỬI' : '👍';
+    });
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = (input.value || '').trim();
-      if (!text) return;
       conv.visibleMessages.push({
         id: 'live-' + Date.now(),
         type: 'text',
         direction: 'outgoing',
-        text,
+        text: text || '👍',
         imageDataUrl: '',
         displayTime: global.SMTelemetry.getNowHHMM()
       });
