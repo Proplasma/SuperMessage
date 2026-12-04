@@ -210,7 +210,7 @@
           m.direction === 'incoming'
             ? isLastInGroup
               ? avatarHtml(conv, 'xs')
-              : '<div style="width:26px;flex-shrink:0;"></div>'
+              : '<div style="width:32px;flex-shrink:0;"></div>'
             : '';
 
         if (m.type === 'missed_call') {
