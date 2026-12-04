@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://supermessage.local/contracts/scenario-export.schema.json",
+  "title": "SuperMessage Scenario Export Bundle",
+  "type": "object",
+  "required": ["version", "exportedAt", "scenarios"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "defaultTheme": { "type": "string", "enum": ["dark", "light"] },
+        "fallbackBattery": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "soundEnabled": { "type": "boolean" },
+        "vibrationEnabled": { "type": "boolean" }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "pin", "app", "conversations"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "pin": {
+            "type": "string",
+            "pattern": "^[0-9]{4,8}$",
+            "not": { "const": "3693690" }
+          },
+          "app": { "type": "string", "enum": ["messenger", "zalo"] },
+          "themeMode": { "type": "string", "enum": ["dark", "light", "system"] },
+          "conversations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "contactName", "messages"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "contactName": { "type": "string", "minLength": 1 },
+                "avatarDataUrl": { "type": "string" },
+                "isOnline": { "type": "boolean" },
+                "statusText": { "type": "string" },
+                "unreadCount": { "type": "integer", "minimum": 0 },
+                "chatColorTheme": { "type": "string" },
+                "messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "type", "direction"],
+                    "properties": {
+                      "id": { "type": "string", "minLength": 1 },
+                      "type": { "type": "string", "enum": ["text", "image", "missed_call"] },
+                      "direction": { "type": "string", "enum": ["incoming", "outgoing"] },
+                      "text": { "type": "string" },
+                      "imageDataUrl": { "type": "string" },
+                      "displayTime": { "type": "string" },
+                      "delaySeconds": { "type": "number", "minimum": 0 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

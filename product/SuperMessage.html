@@ -1,0 +1,3810 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SuperMessage</title>
+  <style>
+/* css/base.css */
+/* Kiosk Mode Resets, Theme Tokens, & Shared Animations */
+:root {
+  --sb-height: 30px;
+  --nav-height: 18px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Dark Mode (Default) */
+  --bg-primary: #000000;
+  --bg-secondary: #121212;
+  --bg-elevated: #1e1e1e;
+  --bg-input: #2a2a2a;
+  --text-primary: #f5f5f7;
+  --text-secondary: #a0a0a8;
+  --text-muted: #6e6e77;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --sb-text: #ffffff;
+  --nav-pill: rgba(255, 255, 255, 0.38);
+}
+
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f4f5f7;
+  --bg-elevated: #ffffff;
+  --bg-input: #eef0f3;
+  --text-primary: #111114;
+  --text-secondary: #5f6368;
+  --text-muted: #8e9299;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --sb-text: #111114;
+  --nav-pill: rgba(0, 0, 0, 0.28);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: var(--font-sans);
+  background: #000000;
+  color: var(--text-primary);
+  touch-action: manipulation;
+}
+
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: inherit;
+}
+
+/* Hide scrollbars globally for native Kiosk feel */
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--sb-height);
+  padding-bottom: var(--nav-height);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+.screen.active {
+  display: flex;
+}
+
+.app-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Bottom Gesture Pill */
+.nav-gesture-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 90;
+}
+
+.nav-gesture-pill {
+  width: 108px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--nav-pill);
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.94);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 86vh;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 38px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(34, 34, 38, 0.95);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 1000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+
+/* Animations */
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(6px); }
+}
+
+.shake {
+  animation: shakeX 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes slideDownIn {
+  from { transform: translateY(-110%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+</style>
+  <style>
+/* css/oneui.css */
+/* Samsung One UI 8.0 Status Bar, PIN Lock Screen & Heads-Up Notification Banner */
+.status-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--sb-height);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sb-text);
+  z-index: 100;
+  pointer-events: auto;
+}
+
+.status-bar.on-lock {
+  color: #ffffff;
+}
+
+.sb-left, .sb-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sb-clock {
+  letter-spacing: 0.2px;
+  padding: 2px 4px;
+  cursor: default;
+}
+
+.sb-notif-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.9;
+}
+
+.sb-net-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.sb-battery-pct {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.sb-battery {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sb-battery-body {
+  width: 20px;
+  height: 10.5px;
+  border: 1.4px solid currentColor;
+  border-radius: 2.5px;
+  padding: 1.2px;
+  display: flex;
+  align-items: center;
+}
+
+.sb-battery-fill {
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transition: width 0.3s ease;
+}
+
+.sb-battery-tip {
+  width: 1.8px;
+  height: 4.5px;
+  background: currentColor;
+  border-radius: 0 1px 1px 0;
+  margin-left: 1px;
+}
+
+.sb-battery-bolt {
+  position: absolute;
+  left: 5px;
+  top: -0.5px;
+}
+
+/* Heads-Up Notification Banner */
+.heads-up-banner {
+  position: absolute;
+  top: calc(var(--sb-height) + 6px);
+  left: 10px;
+  right: 10px;
+  background: rgba(32, 34, 40, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #ffffff;
+  z-index: 200;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  animation: slideDownIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  cursor: pointer;
+}
+
+.hu-app-badge {
+  position: absolute;
+  left: 38px;
+  bottom: 9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #202228;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.hu-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #3a3d46;
+}
+
+.hu-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.hu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.hu-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hu-now {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+.hu-body {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Lock Screen */
+#screen-lock {
+  background: #070b14;
+  color: #ffffff;
+}
+
+.lock-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(44, 98, 210, 0.34), transparent 52%),
+    radial-gradient(circle at 82% 72%, rgba(110, 62, 196, 0.28), transparent 50%),
+    linear-gradient(170deg, #0b1324 0%, #060911 60%, #100c1e 100%);
+  z-index: 0;
+}
+
+.lock-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 20px;
+}
+
+.lock-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.lock-padlock {
+  opacity: 0.9;
+  margin-bottom: 10px;
+}
+
+.lock-big-clock {
+  font-size: 62px;
+  font-weight: 300;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+
+.lock-date {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.lock-pin-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+}
+
+.lock-prompt {
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.pin-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 18px;
+}
+
+.pin-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: scale(1);
+  transition: transform 0.12s ease;
+}
+
+.pin-dot.placeholder {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+}
+
+.lock-error {
+  min-height: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ff6b6b;
+}
+
+/* One UI 8.0 Keypad */
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 74px);
+  gap: 14px 22px;
+  justify-content: center;
+}
+
+.pin-key {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+
+.pin-key:active {
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(0.95);
+}
+
+.pk-num {
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.pk-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 1px;
+}
+
+.pin-key-fn {
+  background: transparent;
+}
+
+.pin-key-fn:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.pin-key-ok {
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.lock-footer {
+  margin-top: 4px;
+}
+
+.lock-emergency {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+</style>
+  <style>
+/* css/messenger.css */
+/* Facebook Messenger UI Simulation (Dark default + Light mode + Chat Color Themes) */
+.msg-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--msg-bg, #000000);
+  color: var(--msg-text, #f5f5f7);
+}
+
+[data-theme="dark"] .msg-app {
+  --msg-bg: #000000;
+  --msg-surface: #1c1e21;
+  --msg-input: #2c2d30;
+  --msg-text: #f2f3f5;
+  --msg-sub: #9a9da3;
+  --msg-incoming: #26272a;
+  --msg-border: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .msg-app {
+  --msg-bg: #ffffff;
+  --msg-surface: #f7f8fa;
+  --msg-input: #f0f2f5;
+  --msg-text: #050505;
+  --msg-sub: #65676b;
+  --msg-incoming: #e4e6eb;
+  --msg-border: rgba(0, 0, 0, 0.08);
+}
+
+/* Chat Color Themes */
+.msg-theme-default { --msg-accent: #0084ff; --msg-bubble-out: #0084ff; }
+.msg-theme-berry   { --msg-accent: #a033ff; --msg-bubble-out: linear-gradient(135deg, #8e2de2, #e94057); }
+.msg-theme-emerald { --msg-accent: #00a86b; --msg-bubble-out: linear-gradient(135deg, #00b09b, #00897b); }
+.msg-theme-sunset  { --msg-accent: #ff5722; --msg-bubble-out: linear-gradient(135deg, #ff512f, #f09819); }
+.msg-theme-ocean   { --msg-accent: #0099ff; --msg-bubble-out: linear-gradient(135deg, #0072ff, #00c6ff); }
+.msg-theme-rose    { --msg-accent: #e91e63; --msg-bubble-out: linear-gradient(135deg, #ec008c, #fc6767); }
+
+/* Header */
+.msg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 8px;
+}
+
+.msg-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.msg-menu-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--msg-input);
+  color: var(--msg-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.msg-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.msg-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.msg-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--msg-input);
+  color: var(--msg-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Search Bar */
+.msg-search-wrap {
+  padding: 4px 16px 10px;
+}
+
+.msg-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--msg-input);
+  border-radius: 999px;
+  padding: 8px 14px;
+  color: var(--msg-sub);
+}
+
+.msg-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--msg-text);
+  font-size: 14.5px;
+  outline: none;
+}
+
+.msg-search-input::placeholder {
+  color: var(--msg-sub);
+}
+
+/* Stories / Active Row */
+.msg-stories {
+  display: flex;
+  gap: 14px;
+  padding: 4px 16px 12px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.msg-story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 58px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.msg-avatar-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.msg-avatar-wrap.sm {
+  width: 36px;
+  height: 36px;
+}
+
+.msg-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #0084ff, #00c6ff);
+}
+
+.msg-avatar-wrap.sm .msg-avatar {
+  font-size: 14px;
+}
+
+.msg-online-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #31a24c;
+  border: 2.5px solid var(--msg-bg);
+}
+
+.msg-story-name {
+  font-size: 11.5px;
+  color: var(--msg-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 58px;
+  text-align: center;
+}
+
+/* Chat List */
+.msg-chat-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2px 8px 12px;
+}
+
+.msg-chat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.msg-chat-row:active {
+  background: var(--msg-input);
+}
+
+.msg-chat-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg-chat-name {
+  font-size: 15.5px;
+  font-weight: 500;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-chat-row.unread .msg-chat-name {
+  font-weight: 700;
+}
+
+.msg-chat-preview {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  color: var(--msg-sub);
+}
+
+.msg-chat-row.unread .msg-chat-preview {
+  color: var(--msg-text);
+  font-weight: 600;
+}
+
+.msg-preview-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-unread-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #0084ff;
+  flex-shrink: 0;
+}
+
+/* Bottom Tab Bar */
+.msg-tab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 8px 10px 6px;
+  border-top: 1px solid var(--msg-border);
+  background: var(--msg-bg);
+}
+
+.msg-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--msg-sub);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.msg-tab.active {
+  color: #0084ff;
+  font-weight: 600;
+}
+
+/* Thread View */
+.msg-thread-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--msg-border);
+}
+
+.msg-thread-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.msg-back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--msg-accent, #0084ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.msg-thread-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-thread-sub {
+  font-size: 11.5px;
+  color: var(--msg-sub);
+}
+
+.msg-thread-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 6px;
+  color: var(--msg-accent, #0084ff);
+}
+
+.msg-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.msg-time-divider {
+  text-align: center;
+  font-size: 11px;
+  color: var(--msg-sub);
+  margin: 6px 0 4px;
+}
+
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 82%;
+}
+
+.msg-row.outgoing {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.msg-row.incoming {
+  align-self: flex-start;
+}
+
+.msg-bubble {
+  padding: 9px 13px;
+  border-radius: 18px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.msg-row.incoming .msg-bubble {
+  background: var(--msg-incoming);
+  color: var(--msg-text);
+  border-bottom-left-radius: 6px;
+}
+
+.msg-row.outgoing .msg-bubble {
+  background: var(--msg-bubble-out, #0084ff);
+  color: #ffffff;
+  border-bottom-right-radius: 6px;
+}
+
+.msg-img-bubble {
+  max-width: 210px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.msg-img-bubble img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+.msg-missed-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--msg-incoming);
+  color: var(--msg-text);
+}
+
+.msg-missed-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 77, 79, 0.16);
+  color: #ff4d4f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.msg-missed-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.msg-missed-time {
+  font-size: 11.5px;
+  color: var(--msg-sub);
+}
+
+/* Typing indicator */
+.msg-typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: var(--msg-incoming);
+  width: fit-content;
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--msg-sub);
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.18s; }
+.typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* Composer */
+.msg-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--msg-border);
+  background: var(--msg-bg);
+}
+
+.msg-composer-btn {
+  border: none;
+  background: transparent;
+  color: var(--msg-accent, #0084ff);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.msg-composer-input {
+  flex: 1;
+  border: none;
+  background: var(--msg-input);
+  color: var(--msg-text);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14.5px;
+  outline: none;
+}
+
+</style>
+  <style>
+/* css/zalo.css */
+/* Zalo UI Simulation (Dark default + Light mode + Chat Color Themes) */
+.zalo-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--zalo-bg, #12161c);
+  color: var(--zalo-text, #eef1f5);
+}
+
+[data-theme="dark"] .zalo-app {
+  --zalo-bg: #12161c;
+  --zalo-header-bg: #1a212b;
+  --zalo-header-text: #ffffff;
+  --zalo-chat-bg: #0e1217;
+  --zalo-input: #222933;
+  --zalo-text: #eef1f5;
+  --zalo-sub: #8e9aa8;
+  --zalo-incoming: #1f2732;
+  --zalo-incoming-border: rgba(255, 255, 255, 0.06);
+  --zalo-border: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .zalo-app {
+  --zalo-bg: #ffffff;
+  --zalo-header-bg: linear-gradient(90deg, #0068ff, #0091ff);
+  --zalo-header-text: #ffffff;
+  --zalo-chat-bg: #e2e9f1;
+  --zalo-input: #f2f4f7;
+  --zalo-text: #111827;
+  --zalo-sub: #6b7280;
+  --zalo-incoming: #ffffff;
+  --zalo-incoming-border: rgba(0, 0, 0, 0.08);
+  --zalo-border: rgba(0, 0, 0, 0.08);
+}
+
+/* Chat Color Themes */
+.zalo-theme-default { --zalo-accent: #0068ff; --zalo-bubble-out: #d5f1ff; --zalo-bubble-out-text: #0f172a; }
+[data-theme="dark"] .zalo-theme-default { --zalo-bubble-out: #174b8c; --zalo-bubble-out-text: #f1f5f9; }
+
+.zalo-theme-berry   { --zalo-accent: #8b5cf6; --zalo-bubble-out: #6d28d9; --zalo-bubble-out-text: #ffffff; }
+.zalo-theme-emerald { --zalo-accent: #059669; --zalo-bubble-out: #047857; --zalo-bubble-out-text: #ffffff; }
+.zalo-theme-sunset  { --zalo-accent: #ea580c; --zalo-bubble-out: #c2410c; --zalo-bubble-out-text: #ffffff; }
+.zalo-theme-ocean   { --zalo-accent: #0284c7; --zalo-bubble-out: #0369a1; --zalo-bubble-out-text: #ffffff; }
+.zalo-theme-rose    { --zalo-accent: #db2777; --zalo-bubble-out: #be185d; --zalo-bubble-out-text: #ffffff; }
+
+/* Zalo Header */
+.zalo-header {
+  background: var(--zalo-header-bg);
+  color: var(--zalo-header-text);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zalo-search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.zalo-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+}
+
+.zalo-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.zalo-header-btn {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Filter Strip */
+.zalo-sub-tabs {
+  display: flex;
+  gap: 18px;
+  padding: 10px 16px 8px;
+  border-bottom: 1px solid var(--zalo-border);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--zalo-sub);
+}
+
+.zalo-sub-tab.active {
+  color: var(--zalo-text);
+  position: relative;
+}
+
+.zalo-sub-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 2px;
+  background: #0068ff;
+}
+
+/* Chat List */
+.zalo-chat-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.zalo-chat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--zalo-border);
+  cursor: pointer;
+}
+
+.zalo-chat-row:active {
+  background: var(--zalo-input);
+}
+
+.zalo-avatar-wrap {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.zalo-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 17px;
+  color: #fff;
+  background: linear-gradient(135deg, #0068ff, #00a8ff);
+}
+
+.zalo-online-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid var(--zalo-bg);
+}
+
+.zalo-chat-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.zalo-chat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.zalo-chat-name {
+  font-size: 15.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zalo-chat-row.unread .zalo-chat-name {
+  font-weight: 700;
+}
+
+.zalo-chat-time {
+  font-size: 11.5px;
+  color: var(--zalo-sub);
+  flex-shrink: 0;
+}
+
+.zalo-chat-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zalo-chat-preview {
+  font-size: 13.5px;
+  color: var(--zalo-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zalo-chat-row.unread .zalo-chat-preview {
+  color: var(--zalo-text);
+  font-weight: 600;
+}
+
+.zalo-badge {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Bottom Tab Bar */
+.zalo-tab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 8px 6px 6px;
+  border-top: 1px solid var(--zalo-border);
+  background: var(--zalo-bg);
+}
+
+.zalo-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10.5px;
+  color: var(--zalo-sub);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zalo-tab.active {
+  color: #0068ff;
+  font-weight: 600;
+}
+
+/* Thread View */
+.zalo-thread-header {
+  background: var(--zalo-header-bg);
+  color: #ffffff;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zalo-thread-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.zalo-back-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.zalo-thread-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zalo-thread-sub {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.zalo-thread-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.zalo-messages {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--zalo-chat-bg);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zalo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 82%;
+}
+
+.zalo-row.outgoing {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.zalo-row.incoming {
+  align-self: flex-start;
+}
+
+.zalo-bubble {
+  padding: 9px 12px 7px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  line-height: 1.38;
+  word-break: break-word;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.zalo-row.incoming .zalo-bubble {
+  background: var(--zalo-incoming);
+  color: var(--zalo-text);
+  border: 1px solid var(--zalo-incoming-border);
+}
+
+.zalo-row.outgoing .zalo-bubble {
+  background: var(--zalo-bubble-out);
+  color: var(--zalo-bubble-out-text);
+}
+
+.zalo-bubble-time {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  opacity: 0.65;
+}
+
+.zalo-img-bubble {
+  max-width: 210px;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.zalo-img-bubble img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+.zalo-missed-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--zalo-incoming);
+  border: 1px solid var(--zalo-incoming-border);
+  color: var(--zalo-text);
+}
+
+.zalo-missed-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Composer */
+.zalo-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--zalo-bg);
+  border-top: 1px solid var(--zalo-border);
+}
+
+.zalo-composer-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--zalo-text);
+  font-size: 14.5px;
+  outline: none;
+  padding: 6px 4px;
+}
+
+.zalo-send-btn {
+  border: none;
+  background: transparent;
+  color: #0068ff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+
+</style>
+  <style>
+/* css/setup.css */
+/* Hidden Scenario Setup Menu (3693690) */
+.setup-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.setup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.setup-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.setup-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setup-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setup-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.setup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.setup-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.setup-input, .setup-select, .setup-textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+}
+
+.setup-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.setup-btn.secondary {
+  background: var(--bg-input);
+  color: var(--text-primary);
+}
+
+.setup-btn.danger {
+  background: rgba(239, 68, 68, 0.16);
+  color: #ef4444;
+}
+
+.setup-btn.sm {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.setup-scenario-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--bg-input);
+}
+
+.setup-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(37, 99, 235, 0.2);
+  color: #60a5fa;
+}
+
+.setup-pill.zalo {
+  background: rgba(0, 104, 255, 0.2);
+  color: #38bdf8;
+}
+
+.setup-msg-item {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+</style>
+</head>
+<body>
+  <div id="app" data-theme="dark">
+    <!-- Persistent Samsung One UI 8.0 Status Bar -->
+    <header id="status-bar" class="status-bar" aria-label="Status bar">
+      <div class="sb-left">
+        <span id="sb-clock" class="sb-clock" title="">00:00</span>
+        <div id="sb-notif-icons" class="sb-notif-icons"></div>
+      </div>
+      <div class="sb-right">
+        <!-- VoLTE / 5G -->
+        <span class="sb-net-badge">5G</span>
+        <!-- Signal Bars -->
+        <svg class="sb-icon" viewBox="0 0 18 14" width="15" height="12" aria-hidden="true">
+          <rect x="1" y="9" width="2.5" height="4" rx="0.6" fill="currentColor"/>
+          <rect x="5" y="6.5" width="2.5" height="6.5" rx="0.6" fill="currentColor"/>
+          <rect x="9" y="4" width="2.5" height="9" rx="0.6" fill="currentColor"/>
+          <rect x="13" y="1" width="2.5" height="12" rx="0.6" fill="currentColor"/>
+        </svg>
+        <!-- Wi-Fi -->
+        <svg class="sb-icon" viewBox="0 0 18 14" width="15" height="12" aria-hidden="true">
+          <path d="M9 11.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm-3.5-2.6a5 5 0 0 1 7 0l-1.2 1.2a3.3 3.3 0 0 0-4.6 0L5.5 9.2zm-2.8-2.8a9 9 0 0 1 12.6 0l-1.2 1.2a7.3 7.3 0 0 0-10.2 0L2.7 6.4zM.5 3.8a12.3 12.3 0 0 1 17 0l-1.2 1.2a10.6 10.6 0 0 0-14.6 0L.5 3.8z" fill="currentColor"/>
+        </svg>
+        <!-- Battery -->
+        <span id="sb-battery-pct" class="sb-battery-pct">78%</span>
+        <div class="sb-battery" aria-hidden="true">
+          <div class="sb-battery-body">
+            <div id="sb-battery-fill" class="sb-battery-fill" style="width: 78%;"></div>
+          </div>
+          <div class="sb-battery-tip"></div>
+          <svg id="sb-battery-bolt" class="sb-battery-bolt hidden" viewBox="0 0 10 14" width="8" height="11">
+            <path d="M5.5 0L1 7.5h3.5L3.5 14 9 6.5H5.5L5.5 0z" fill="#000"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Heads-Up Notification Banner -->
+    <div id="heads-up-banner" class="heads-up-banner hidden" role="alert">
+      <div id="hu-app-badge" class="hu-app-badge"></div>
+      <img id="hu-avatar" class="hu-avatar" alt="">
+      <div class="hu-content">
+        <div class="hu-top">
+          <span id="hu-title" class="hu-title"></span>
+          <span class="hu-now">bây giờ</span>
+        </div>
+        <div id="hu-body" class="hu-body"></div>
+      </div>
+    </div>
+
+    <!-- Screen 1: Samsung One UI 8.0 PIN Lock Screen -->
+    <main id="screen-lock" class="screen active">
+      <div class="lock-bg"></div>
+      <div class="lock-content">
+        <div class="lock-header">
+          <svg class="lock-padlock" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="3"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <div id="lock-big-clock" class="lock-big-clock">00:00</div>
+          <div id="lock-date" class="lock-date">Thứ Bảy, 5 tháng 12</div>
+        </div>
+
+        <div class="lock-pin-section">
+          <div id="lock-prompt" class="lock-prompt">Nhập mã PIN</div>
+          <div id="pin-dots" class="pin-dots" aria-live="polite"></div>
+          <div id="lock-error" class="lock-error" role="status"></div>
+        </div>
+
+        <div class="pin-keypad" role="group" aria-label="Bàn phím mã PIN">
+          <button type="button" class="pin-key" data-key="1"><span class="pk-num">1</span><span class="pk-sub">&nbsp;</span></button>
+          <button type="button" class="pin-key" data-key="2"><span class="pk-num">2</span><span class="pk-sub">ABC</span></button>
+          <button type="button" class="pin-key" data-key="3"><span class="pk-num">3</span><span class="pk-sub">DEF</span></button>
+          <button type="button" class="pin-key" data-key="4"><span class="pk-num">4</span><span class="pk-sub">GHI</span></button>
+          <button type="button" class="pin-key" data-key="5"><span class="pk-num">5</span><span class="pk-sub">JKL</span></button>
+          <button type="button" class="pin-key" data-key="6"><span class="pk-num">6</span><span class="pk-sub">MNO</span></button>
+          <button type="button" class="pin-key" data-key="7"><span class="pk-num">7</span><span class="pk-sub">PQRS</span></button>
+          <button type="button" class="pin-key" data-key="8"><span class="pk-num">8</span><span class="pk-sub">TUV</span></button>
+          <button type="button" class="pin-key" data-key="9"><span class="pk-num">9</span><span class="pk-sub">WXYZ</span></button>
+          <button type="button" class="pin-key pin-key-fn" data-action="backspace" aria-label="Xoá">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+              <line x1="18" y1="9" x2="12" y2="15"></line>
+              <line x1="12" y1="9" x2="18" y2="15"></line>
+            </svg>
+          </button>
+          <button type="button" class="pin-key" data-key="0"><span class="pk-num">0</span></button>
+          <button type="button" class="pin-key pin-key-ok" data-action="ok" aria-label="OK">OK</button>
+        </div>
+
+        <div class="lock-footer">
+          <span class="lock-emergency">Cuộc gọi khẩn cấp</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Screen 2: Simulated Messenger / Zalo App Viewport -->
+    <section id="screen-app" class="screen">
+      <div id="messenger-root" class="app-root hidden"></div>
+      <div id="zalo-root" class="app-root hidden"></div>
+    </section>
+
+    <!-- Screen 3: Hidden Scenario Setup Menu (3693690) -->
+    <section id="screen-setup" class="screen">
+      <div id="setup-root" class="setup-root"></div>
+    </section>
+
+    <!-- Fullscreen Image Lightbox -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Đóng">✕</button>
+      <img id="lightbox-img" class="lightbox-img" alt="">
+    </div>
+
+    <!-- Brief Toast -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- One UI 8.0 Bottom Gesture Pill -->
+    <div class="nav-gesture-bar" aria-hidden="true">
+      <div class="nav-gesture-pill"></div>
+    </div>
+  </div>
+
+  <script>
+/* js/storage.js */
+/**
+ * SuperMessage Storage Layer
+ * IndexedDB primary persistence with localStorage fallback + JSON Export/Import validation.
+ */
+(function (global) {
+  const DB_NAME = 'SuperMessageDB';
+  const DB_VERSION = 1;
+  const STORE_SCENARIOS = 'scenarios';
+  const STORE_SETTINGS = 'settings';
+  const LS_KEY = 'supermessage_fallback_v1';
+
+  let dbPromise = null;
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve) => {
+      if (!global.indexedDB) {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = global.indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_SCENARIOS)) {
+            db.createObjectStore(STORE_SCENARIOS, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
+            db.createObjectStore(STORE_SETTINGS, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+    return dbPromise;
+  }
+
+  function readLS() {
+    try {
+      const raw = global.localStorage.getItem(LS_KEY);
+      return raw ? JSON.parse(raw) : { scenarios: [], settings: null };
+    } catch (_) {
+      return { scenarios: [], settings: null };
+    }
+  }
+
+  function writeLS(data) {
+    try {
+      global.localStorage.setItem(LS_KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  async function getSettings() {
+    const defaults = {
+      id: 'global',
+      defaultTheme: 'dark',
+      fallbackBattery: 78,
+      soundEnabled: true,
+      vibrationEnabled: true,
+      seededDemo: false
+    };
+    const db = await openDB();
+    if (!db) {
+      const ls = readLS();
+      return Object.assign({}, defaults, ls.settings || {});
+    }
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_SETTINGS, 'readonly');
+      const req = tx.objectStore(STORE_SETTINGS).get('global');
+      req.onsuccess = () => resolve(Object.assign({}, defaults, req.result || {}));
+      req.onerror = () => resolve(defaults);
+    });
+  }
+
+  async function saveSettings(settings) {
+    const payload = Object.assign({ id: 'global' }, settings);
+    const db = await openDB();
+    if (!db) {
+      const ls = readLS();
+      ls.settings = payload;
+      writeLS(ls);
+      return payload;
+    }
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_SETTINGS, 'readwrite');
+      tx.objectStore(STORE_SETTINGS).put(payload);
+      tx.oncomplete = () => resolve(payload);
+      tx.onerror = () => resolve(payload);
+    });
+  }
+
+  async function getAllScenarios() {
+    const db = await openDB();
+    if (!db) {
+      return readLS().scenarios || [];
+    }
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_SCENARIOS, 'readonly');
+      const req = tx.objectStore(STORE_SCENARIOS).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  }
+
+  async function saveScenario(scenario) {
+    const item = Object.assign({}, scenario, { updatedAt: Date.now() });
+    if (!item.createdAt) item.createdAt = item.updatedAt;
+    const db = await openDB();
+    if (!db) {
+      const ls = readLS();
+      const idx = ls.scenarios.findIndex((s) => s.id === item.id);
+      if (idx >= 0) ls.scenarios[idx] = item;
+      else ls.scenarios.push(item);
+      writeLS(ls);
+      return item;
+    }
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_SCENARIOS, 'readwrite');
+      tx.objectStore(STORE_SCENARIOS).put(item);
+      tx.oncomplete = () => resolve(item);
+      tx.onerror = () => resolve(item);
+    });
+  }
+
+  async function deleteScenario(id) {
+    const db = await openDB();
+    if (!db) {
+      const ls = readLS();
+      ls.scenarios = ls.scenarios.filter((s) => s.id !== id);
+      writeLS(ls);
+      return;
+    }
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_SCENARIOS, 'readwrite');
+      tx.objectStore(STORE_SCENARIOS).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }
+
+  async function findScenarioByPin(pin) {
+    const all = await getAllScenarios();
+    return all.find((s) => s.pin === pin) || null;
+  }
+
+  function validateExportBundle(bundle) {
+    if (!bundle || typeof bundle !== 'object') {
+      return 'File JSON không hợp lệ.';
+    }
+    if (bundle.version !== 1) {
+      return 'Phiên bản JSON không được hỗ trợ (cần version: 1).';
+    }
+    if (!Array.isArray(bundle.scenarios)) {
+      return 'Thiếu danh sách kịch bản (scenarios).';
+    }
+    const seenPins = new Set();
+    for (const s of bundle.scenarios) {
+      if (!s || typeof s.id !== 'string' || typeof s.name !== 'string' || !s.name.trim()) {
+        return 'Có kịch bản thiếu tên hoặc ID hợp lệ.';
+      }
+      if (!/^[0-9]{4,8}$/.test(String(s.pin || '')) || s.pin === '3693690') {
+        return `Mã PIN "${s.pin}" không hợp lệ (chỉ 4-8 chữ số và khác 3693690).`;
+      }
+      if (seenPins.has(s.pin)) {
+        return `Trùng lặp mã PIN "${s.pin}" trong file JSON.`;
+      }
+      seenPins.add(s.pin);
+      if (s.app !== 'messenger' && s.app !== 'zalo') {
+        return `Ứng dụng "${s.app}" không hợp lệ (chỉ hỗ trợ messenger hoặc zalo).`;
+      }
+      if (!Array.isArray(s.conversations)) {
+        return `Kịch bản "${s.name}" thiếu danh sách cuộc trò chuyện.`;
+      }
+    }
+    return null;
+  }
+
+  async function exportAll() {
+    const [scenarios, settings] = await Promise.all([getAllScenarios(), getSettings()]);
+    return {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: {
+        defaultTheme: settings.defaultTheme,
+        fallbackBattery: settings.fallbackBattery,
+        soundEnabled: settings.soundEnabled,
+        vibrationEnabled: settings.vibrationEnabled
+      },
+      scenarios
+    };
+  }
+
+  async function importBundle(bundle) {
+    const err = validateExportBundle(bundle);
+    if (err) throw new Error(err);
+
+    const db = await openDB();
+    if (!db) {
+      const ls = readLS();
+      ls.scenarios = bundle.scenarios;
+      if (bundle.settings) {
+        ls.settings = Object.assign({}, ls.settings || {}, bundle.settings, { id: 'global', seededDemo: true });
+      }
+      writeLS(ls);
+      return;
+    }
+
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_SCENARIOS, 'readwrite');
+      const store = tx.objectStore(STORE_SCENARIOS);
+      store.clear();
+      for (const s of bundle.scenarios) {
+        store.put(s);
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(new Error('Lỗi khi ghi dữ liệu vào IndexedDB.'));
+    });
+
+    if (bundle.settings) {
+      const current = await getSettings();
+      await saveSettings(Object.assign({}, current, bundle.settings, { seededDemo: true }));
+    }
+  }
+
+  global.SMStorage = {
+    getSettings,
+    saveSettings,
+    getAllScenarios,
+    saveScenario,
+    deleteScenario,
+    findScenarioByPin,
+    exportAll,
+    importBundle,
+    validateExportBundle
+  };
+})(window);
+
+</script>
+  <script>
+/* js/defaults.js */
+/**
+ * Pre-loaded Vietnamese Demo Scenarios (1111 Messenger, 2222 Zalo)
+ */
+(function (global) {
+  function createDemoScenarios() {
+    const now = Date.now();
+    return [
+      {
+        id: 'demo-messenger-1111',
+        name: 'Vợ giục về (Messenger)',
+        pin: '1111',
+        app: 'messenger',
+        themeMode: 'system',
+        createdAt: now,
+        updatedAt: now,
+        conversations: [
+          {
+            id: 'conv-vo-msg',
+            contactName: 'Vợ yêu ❤️',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: 'Đang hoạt động',
+            unreadCount: 1,
+            chatColorTheme: 'berry',
+            messages: [
+              {
+                id: 'm1',
+                type: 'text',
+                direction: 'incoming',
+                text: 'Anh ơi mấy giờ về thế? Con đang sốt nhẹ quấy quá nè',
+                imageDataUrl: '',
+                displayTime: '21:15',
+                delaySeconds: 0
+              },
+              {
+                id: 'm2',
+                type: 'text',
+                direction: 'outgoing',
+                text: 'Anh sắp xong rồi, lát anh chạy về liền nha',
+                imageDataUrl: '',
+                displayTime: '21:18',
+                delaySeconds: 0
+              },
+              {
+                id: 'm3',
+                type: 'missed_call',
+                direction: 'incoming',
+                text: 'Cuộc gọi nhỡ',
+                imageDataUrl: '',
+                displayTime: '21:25',
+                delaySeconds: 0
+              },
+              {
+                id: 'm4',
+                type: 'text',
+                direction: 'incoming',
+                text: 'Về ngay đi anh ơi!! Em không tìm thấy hộp thuốc hạ sốt đâu cả 😭',
+                imageDataUrl: '',
+                displayTime: 'auto',
+                delaySeconds: 3
+              }
+            ]
+          },
+          {
+            id: 'conv-ban-msg',
+            contactName: 'Minh Tuấn',
+            avatarDataUrl: '',
+            isOnline: false,
+            statusText: 'Hoạt động 18 phút trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              {
+                id: 'm5',
+                type: 'outgoing',
+                direction: 'outgoing',
+                text: 'Mai gửi anh file báo cáo nhé',
+                imageDataUrl: '',
+                displayTime: '19:40',
+                delaySeconds: 0
+              },
+              {
+                id: 'm6',
+                type: 'text',
+                direction: 'incoming',
+                text: 'Ok anh, sáng mai 9h em gửi ạ',
+                imageDataUrl: '',
+                displayTime: '19:42',
+                delaySeconds: 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'demo-zalo-2222',
+        name: 'Sếp gọi gấp (Zalo)',
+        pin: '2222',
+        app: 'zalo',
+        themeMode: 'system',
+        createdAt: now,
+        updatedAt: now,
+        conversations: [
+          {
+            id: 'conv-sep-zalo',
+            contactName: 'Sếp Hùng (Trưởng phòng)',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: 'Vừa mới truy cập',
+            unreadCount: 2,
+            chatColorTheme: 'ocean',
+            messages: [
+              {
+                id: 'z1',
+                type: 'text',
+                direction: 'incoming',
+                text: 'Em ơi kiểm tra lại giúp anh server khách hàng vừa báo lỗi',
+                imageDataUrl: '',
+                displayTime: '21:10',
+                delaySeconds: 0
+              },
+              {
+                id: 'z2',
+                type: 'missed_call',
+                direction: 'incoming',
+                text: 'Cuộc gọi thoại nhỡ',
+                imageDataUrl: '',
+                displayTime: '21:20',
+                delaySeconds: 0
+              },
+              {
+                id: 'z3',
+                type: 'text',
+                direction: 'incoming',
+                text: 'Gấp lắm rồi em mở máy xử lý ngay nhé, khách đang chờ!',
+                imageDataUrl: '',
+                displayTime: 'auto',
+                delaySeconds: 3
+              }
+            ]
+          },
+          {
+            id: 'conv-nhom-zalo',
+            contactName: 'Team Kỹ Thuật',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: '8 thành viên',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              {
+                id: 'z4',
+                type: 'text',
+                direction: 'incoming',
+                text: 'Mọi người check mail phân công ca trực cuối tuần nha.',
+                imageDataUrl: '',
+                displayTime: '18:05',
+                delaySeconds: 0
+              }
+            ]
+          }
+        ]
+      }
+    ];
+  }
+
+  async function ensureSeeded() {
+    const settings = await global.SMStorage.getSettings();
+    const existing = await global.SMStorage.getAllScenarios();
+    if (!settings.seededDemo && existing.length === 0) {
+      const demos = createDemoScenarios();
+      for (const s of demos) {
+        await global.SMStorage.saveScenario(s);
+      }
+      settings.seededDemo = true;
+      await global.SMStorage.saveSettings(settings);
+    }
+  }
+
+  global.SMDefaults = {
+    createDemoScenarios,
+    ensureSeeded
+  };
+})(window);
+
+</script>
+  <script>
+/* js/telemetry.js */
+/**
+ * Real-Time Device Telemetry: 24h Clock, Battery API + Fallback, Triple-Tap Clock Stealth Exit
+ */
+(function (global) {
+  const DAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  let fallbackPct = 78;
+  let batteryObj = null;
+  let onTripleTapCallback = null;
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function getNowHHMM() {
+    const d = new Date();
+    return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
+  function getNowDateVI() {
+    const d = new Date();
+    return `${DAYS_VI[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth() + 1}`;
+  }
+
+  function updateClockDOM() {
+    const timeStr = getNowHHMM();
+    const sbClock = document.getElementById('sb-clock');
+    const lockClock = document.getElementById('lock-big-clock');
+    const lockDate = document.getElementById('lock-date');
+    if (sbClock) sbClock.textContent = timeStr;
+    if (lockClock) lockClock.textContent = timeStr;
+    if (lockDate) lockDate.textContent = getNowDateVI();
+  }
+
+  function renderBattery(levelPct, isCharging) {
+    const pct = Math.max(1, Math.min(100, Math.round(levelPct)));
+    const pctEl = document.getElementById('sb-battery-pct');
+    const fillEl = document.getElementById('sb-battery-fill');
+    const boltEl = document.getElementById('sb-battery-bolt');
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (fillEl) {
+      fillEl.style.width = `${pct}%`;
+      fillEl.style.background = pct <= 15 && !isCharging ? '#ff4d4f' : isCharging ? '#34d399' : 'currentColor';
+    }
+    if (boltEl) {
+      boltEl.classList.toggle('hidden', !isCharging);
+    }
+  }
+
+  async function initBattery() {
+    if (typeof navigator.getBattery === 'function') {
+      try {
+        batteryObj = await navigator.getBattery();
+        const sync = () => renderBattery(batteryObj.level * 100, batteryObj.charging);
+        sync();
+        batteryObj.addEventListener('levelchange', sync);
+        batteryObj.addEventListener('chargingchange', sync);
+        return;
+      } catch (_) {
+        // Blocked by WebView/Kiosk policy -> fallback
+      }
+    }
+    renderBattery(fallbackPct, false);
+  }
+
+  function setFallbackBattery(pct) {
+    fallbackPct = Number(pct) || 78;
+    if (!batteryObj) {
+      renderBattery(fallbackPct, false);
+    }
+  }
+
+  function bindTripleTapClock(cb) {
+    onTripleTapCallback = cb;
+    const sbClock = document.getElementById('sb-clock');
+    if (!sbClock) return;
+    let tapCount = 0;
+    let tapTimer = null;
+
+    sbClock.addEventListener('click', () => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      if (tapCount >= 3) {
+        tapCount = 0;
+        if (typeof onTripleTapCallback === 'function') {
+          onTripleTapCallback();
+        }
+        return;
+      }
+      tapTimer = setTimeout(() => {
+        tapCount = 0;
+      }, 550);
+    });
+  }
+
+  function init(initialFallbackBattery, onTripleTap) {
+    fallbackPct = Number(initialFallbackBattery) || 78;
+    updateClockDOM();
+    setInterval(updateClockDOM, 1000);
+    initBattery();
+    bindTripleTapClock(onTripleTap);
+  }
+
+  global.SMTelemetry = {
+    init,
+    getNowHHMM,
+    setFallbackBattery
+  };
+})(window);
+
+</script>
+  <script>
+/* js/audio.js */
+/**
+ * Synthesized Notification Audio (Web Audio API) & Haptic Vibration
+ */
+(function (global) {
+  let audioCtx = null;
+  let soundEnabled = true;
+  let vibrationEnabled = true;
+
+  function unlock() {
+    try {
+      if (!audioCtx) {
+        const Ctx = global.AudioContext || global.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    } catch (_) {}
+  }
+
+  function setPreferences(sound, vibration) {
+    soundEnabled = Boolean(sound);
+    vibrationEnabled = Boolean(vibration);
+  }
+
+  function playTone(freq, startOffset, duration, peakGain) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime + startOffset;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function notify(app) {
+    if (soundEnabled) {
+      unlock();
+      if (audioCtx) {
+        if (app === 'zalo') {
+          // Zalo-style bright two-note chime
+          playTone(880, 0, 0.14, 0.18);
+          playTone(1174.66, 0.11, 0.22, 0.2);
+        } else {
+          // Messenger-style crisp "pop-ting"
+          playTone(698.46, 0, 0.09, 0.16);
+          playTone(1046.5, 0.07, 0.22, 0.22);
+        }
+      }
+    }
+    if (vibrationEnabled && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate([85, 45, 85]);
+      } catch (_) {}
+    }
+  }
+
+  global.SMAudio = {
+    unlock,
+    setPreferences,
+    notify
+  };
+})(window);
+
+</script>
+  <script>
+/* js/scheduler.js */
+/**
+ * Delayed Event Scheduler
+ * Fires scheduled incoming messages / missed calls after delaySeconds and cancels cleanly on lock.
+ */
+(function (global) {
+  let timers = [];
+
+  function clearAll() {
+    for (const id of timers) {
+      clearTimeout(id);
+    }
+    timers = [];
+  }
+
+  function scheduleScenario(scenario, handlers) {
+    clearAll();
+    if (!scenario || !Array.isArray(scenario.conversations)) return;
+
+    for (const conv of scenario.conversations) {
+      if (!Array.isArray(conv.messages)) continue;
+      for (const msg of conv.messages) {
+        const delaySec = Number(msg.delaySeconds) || 0;
+        if (delaySec <= 0) continue;
+
+        const delayMs = delaySec * 1000;
+        // Show typing indicator 1.1s before arrival for text/image if delay >= 2s
+        if (msg.type !== 'missed_call' && msg.direction === 'incoming' && delayMs >= 2000) {
+          const typingId = setTimeout(() => {
+            if (typeof handlers.onTyping === 'function') {
+              handlers.onTyping(conv.id, true);
+            }
+          }, delayMs - 1100);
+          timers.push(typingId);
+        }
+
+        const deliverId = setTimeout(() => {
+          if (typeof handlers.onTyping === 'function') {
+            handlers.onTyping(conv.id, false);
+          }
+          const delivered = Object.assign({}, msg, {
+            displayTime: msg.displayTime === 'auto' || !msg.displayTime
+              ? global.SMTelemetry.getNowHHMM()
+              : msg.displayTime
+          });
+          if (typeof handlers.onDeliver === 'function') {
+            handlers.onDeliver(conv.id, delivered);
+          }
+        }, delayMs);
+
+        timers.push(deliverId);
+      }
+    }
+  }
+
+  global.SMScheduler = {
+    scheduleScenario,
+    clearAll
+  };
+})(window);
+
+</script>
+  <script>
+/* js/lockscreen.js */
+/**
+ * Samsung One UI 8.0 PIN Lock Screen Controller
+ */
+(function (global) {
+  const SECRET_SETUP_PIN = '3693690';
+  let currentPin = '';
+  let onUnlockScenario = null;
+  let onOpenSetup = null;
+
+  function renderDots() {
+    const container = document.getElementById('pin-dots');
+    if (!container) return;
+    container.innerHTML = '';
+    if (currentPin.length === 0) {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'pin-dot placeholder';
+        container.appendChild(dot);
+      }
+      return;
+    }
+    for (let i = 0; i < currentPin.length; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'pin-dot';
+      container.appendChild(dot);
+    }
+  }
+
+  function showError(msg) {
+    const errEl = document.getElementById('lock-error');
+    const dotsEl = document.getElementById('pin-dots');
+    if (errEl) errEl.textContent = msg;
+    if (dotsEl) {
+      dotsEl.classList.remove('shake');
+      void dotsEl.offsetWidth;
+      dotsEl.classList.add('shake');
+    }
+    if (typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate([60, 40, 60]); } catch (_) {}
+    }
+    currentPin = '';
+    renderDots();
+  }
+
+  function clearError() {
+    const errEl = document.getElementById('lock-error');
+    if (errEl) errEl.textContent = '';
+  }
+
+  async function submitPin() {
+    if (!currentPin) return;
+    const entered = currentPin;
+
+    if (entered === SECRET_SETUP_PIN) {
+      currentPin = '';
+      clearError();
+      renderDots();
+      if (typeof onOpenSetup === 'function') onOpenSetup();
+      return;
+    }
+
+    const scenario = await global.SMStorage.findScenarioByPin(entered);
+    if (scenario) {
+      currentPin = '';
+      clearError();
+      renderDots();
+      if (typeof onUnlockScenario === 'function') onUnlockScenario(scenario);
+      return;
+    }
+
+    showError('Sai mã PIN');
+  }
+
+  function pressDigit(digit) {
+    global.SMAudio.unlock();
+    clearError();
+    if (currentPin.length >= 8) return;
+    currentPin += digit;
+    renderDots();
+  }
+
+  function pressBackspace() {
+    global.SMAudio.unlock();
+    clearError();
+    if (currentPin.length > 0) {
+      currentPin = currentPin.slice(0, -1);
+      renderDots();
+    }
+  }
+
+  function reset() {
+    currentPin = '';
+    clearError();
+    renderDots();
+  }
+
+  function init(callbacks) {
+    onUnlockScenario = callbacks.onUnlockScenario;
+    onOpenSetup = callbacks.onOpenSetup;
+
+    const keypad = document.querySelector('.pin-keypad');
+    if (keypad) {
+      keypad.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pin-key');
+        if (!btn) return;
+        const key = btn.getAttribute('data-key');
+        const action = btn.getAttribute('data-action');
+        if (key !== null) pressDigit(key);
+        else if (action === 'backspace') pressBackspace();
+        else if (action === 'ok') submitPin();
+      });
+    }
+
+    // Desktop keyboard support for fast testing
+    document.addEventListener('keydown', (e) => {
+      const lockScreen = document.getElementById('screen-lock');
+      if (!lockScreen || !lockScreen.classList.contains('active')) return;
+      if (/^[0-9]$/.test(e.key)) {
+        pressDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        pressBackspace();
+      } else if (e.key === 'Enter') {
+        submitPin();
+      }
+    });
+
+    renderDots();
+  }
+
+  global.SMLockScreen = {
+    init,
+    reset
+  };
+})(window);
+
+</script>
+  <script>
+/* js/app-messenger.js */
+/**
+ * Interactive Facebook Messenger Simulator (Vietnamese)
+ */
+(function (global) {
+  let rootEl = null;
+  let sessionConvs = [];
+  let activeConvId = null;
+  let searchQuery = '';
+  let typingConvIds = new Set();
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function avatarHtml(conv, sizeClass) {
+    const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
+    const img = conv.avatarDataUrl
+      ? `<img class="msg-avatar" src="${esc(conv.avatarDataUrl)}" alt="">`
+      : `<div class="msg-avatar">${esc(initial)}</div>`;
+    const dot = conv.isOnline ? `<span class="msg-online-dot"></span>` : '';
+    return `<div class="msg-avatar-wrap ${sizeClass || ''}">${img}${dot}</div>`;
+  }
+
+  function lastPreview(conv) {
+    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '' };
+    const last = conv.visibleMessages[conv.visibleMessages.length - 1];
+    let text = last.text || '';
+    if (last.type === 'image') text = last.direction === 'outgoing' ? 'Bạn đã gửi 1 ảnh' : 'Đã gửi 1 ảnh';
+    else if (last.type === 'missed_call') text = last.text || 'Cuộc gọi nhỡ';
+    else if (last.direction === 'outgoing') text = `Bạn: ${text}`;
+    return { text, time: last.displayTime || '' };
+  }
+
+  function renderChatList() {
+    const filtered = sessionConvs.filter((c) =>
+      c.contactName.toLowerCase().includes(searchQuery.trim().toLowerCase())
+    );
+
+    const storiesHtml = sessionConvs
+      .map(
+        (c) => `
+      <div class="msg-story-item" data-open-conv="${esc(c.id)}">
+        ${avatarHtml(c)}
+        <span class="msg-story-name">${esc(c.contactName)}</span>
+      </div>`
+      )
+      .join('');
+
+    const rowsHtml = filtered
+      .map((c) => {
+        const prev = lastPreview(c);
+        const unreadClass = c.unreadCount > 0 ? 'unread' : '';
+        const isTyping = typingConvIds.has(c.id);
+        return `
+        <div class="msg-chat-row ${unreadClass}" data-open-conv="${esc(c.id)}">
+          ${avatarHtml(c)}
+          <div class="msg-chat-meta">
+            <div class="msg-chat-name">${esc(c.contactName)}</div>
+            <div class="msg-chat-preview">
+              <span class="msg-preview-text">${isTyping ? 'Đang soạn tin...' : esc(prev.text)}</span>
+              ${prev.time ? `<span>· ${esc(prev.time)}</span>` : ''}
+            </div>
+          </div>
+          ${c.unreadCount > 0 ? '<span class="msg-unread-dot"></span>' : ''}
+        </div>`;
+      })
+      .join('');
+
+    rootEl.innerHTML = `
+      <div class="msg-app">
+        <div class="msg-header">
+          <div class="msg-header-left">
+            <button type="button" class="msg-menu-btn" aria-label="Menu">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            </button>
+            <span class="msg-title">Đoạn chat</span>
+          </div>
+          <div class="msg-header-actions">
+            <button type="button" class="msg-icon-btn" id="msg-theme-toggle" title="Đổi chế độ Sáng/Tối">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="msg-search-wrap">
+          <div class="msg-search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            <input id="msg-search-input" class="msg-search-input" type="search" placeholder="Tìm kiếm" value="${esc(searchQuery)}">
+          </div>
+        </div>
+
+        <div class="msg-stories">${storiesHtml}</div>
+
+        <div class="msg-chat-list">${rowsHtml || '<div style="text-align:center;padding:24px;color:var(--msg-sub);font-size:13px;">Không tìm thấy cuộc trò chuyện</div>'}</div>
+
+        <div class="msg-tab-bar">
+          <button type="button" class="msg-tab active">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2C6.48 2 2 6.04 2 11.02c0 2.84 1.46 5.37 3.74 7.03V22l3.43-1.88c.9.25 1.85.38 2.83.38 5.52 0 10-4.04 10-9.02S17.52 2 12 2z"/></svg>
+            <span>Đoạn chat</span>
+          </button>
+          <button type="button" class="msg-tab">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Danh bạ</span>
+          </button>
+          <button type="button" class="msg-tab">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Tin</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const searchInput = document.getElementById('msg-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderChatList();
+        const nextInput = document.getElementById('msg-search-input');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(searchQuery.length, searchQuery.length);
+        }
+      });
+    }
+
+    rootEl.querySelectorAll('[data-open-conv]').forEach((el) => {
+      el.addEventListener('click', () => {
+        openConversation(el.getAttribute('data-open-conv'));
+      });
+    });
+
+    const themeBtn = document.getElementById('msg-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const appEl = document.getElementById('app');
+        const next = appEl && appEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        global.SMMain.applyTheme(next);
+      });
+    }
+  }
+
+  function renderThread(conv) {
+    const themeClass = `msg-theme-${conv.chatColorTheme || 'default'}`;
+    const isTyping = typingConvIds.has(conv.id);
+
+    const bubblesHtml = conv.visibleMessages
+      .map((m) => {
+        const dirClass = m.direction === 'outgoing' ? 'outgoing' : 'incoming';
+        const timeDiv = m.displayTime ? `<div class="msg-time-divider">${esc(m.displayTime)}</div>` : '';
+        const smallAvatar = m.direction === 'incoming' ? avatarHtml(conv, 'sm') : '';
+
+        if (m.type === 'missed_call') {
+          return `
+            ${timeDiv}
+            <div class="msg-row ${dirClass}">
+              ${smallAvatar}
+              <div class="msg-missed-card">
+                <div class="msg-missed-icon">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
+                </div>
+                <div>
+                  <div class="msg-missed-title">${esc(m.text || 'Cuộc gọi nhỡ')}</div>
+                  <div class="msg-missed-time">${esc(m.displayTime || '')} · Nhấn để gọi lại</div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        if (m.type === 'image' && m.imageDataUrl) {
+          return `
+            ${timeDiv}
+            <div class="msg-row ${dirClass}">
+              ${smallAvatar}
+              <div class="msg-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
+                <img src="${esc(m.imageDataUrl)}" alt="">
+              </div>
+            </div>`;
+        }
+
+        return `
+          ${timeDiv}
+          <div class="msg-row ${dirClass}">
+            ${smallAvatar}
+            <div class="msg-bubble">${esc(m.text)}</div>
+          </div>`;
+      })
+      .join('');
+
+    const typingHtml = isTyping
+      ? `<div class="msg-row incoming">${avatarHtml(conv, 'sm')}<div class="msg-typing"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>`
+      : '';
+
+    rootEl.innerHTML = `
+      <div class="msg-app ${themeClass}">
+        <div class="msg-thread-header">
+          <div class="msg-thread-left">
+            <button type="button" class="msg-back-btn" id="msg-back-btn" aria-label="Quay lại">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            ${avatarHtml(conv, 'sm')}
+            <div style="min-width:0;">
+              <div class="msg-thread-title">${esc(conv.contactName)}</div>
+              <div class="msg-thread-sub">${esc(conv.statusText || (conv.isOnline ? 'Đang hoạt động' : 'Ngoại tuyến'))}</div>
+            </div>
+          </div>
+          <div class="msg-thread-actions">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          </div>
+        </div>
+
+        <div class="msg-messages" id="msg-messages-scroll">
+          ${bubblesHtml}
+          ${typingHtml}
+        </div>
+
+        <form class="msg-composer" id="msg-composer-form">
+          <button type="button" class="msg-composer-btn" aria-label="Ảnh">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </button>
+          <input id="msg-composer-input" class="msg-composer-input" type="text" placeholder="Nhắn tin" autocomplete="off">
+          <button type="submit" class="msg-composer-btn" aria-label="Gửi">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </form>
+      </div>
+    `;
+
+    const scrollEl = document.getElementById('msg-messages-scroll');
+    if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+
+    document.getElementById('msg-back-btn').addEventListener('click', () => {
+      activeConvId = null;
+      renderChatList();
+    });
+
+    rootEl.querySelectorAll('[data-lightbox]').forEach((el) => {
+      el.addEventListener('click', () => {
+        global.SMMain.openLightbox(el.getAttribute('data-lightbox'));
+      });
+    });
+
+    const form = document.getElementById('msg-composer-form');
+    const input = document.getElementById('msg-composer-input');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = (input.value || '').trim();
+      const outgoing = {
+        id: 'live-' + Date.now(),
+        type: 'text',
+        direction: 'outgoing',
+        text: text || '👍',
+        imageDataUrl: '',
+        displayTime: global.SMTelemetry.getNowHHMM()
+      };
+      conv.visibleMessages.push(outgoing);
+      renderThread(conv);
+    });
+  }
+
+  function openConversation(convId) {
+    const conv = sessionConvs.find((c) => c.id === convId);
+    if (!conv) return;
+    conv.unreadCount = 0;
+    activeConvId = convId;
+    renderThread(conv);
+  }
+
+  function mount(container, scenario) {
+    rootEl = container;
+    activeConvId = null;
+    searchQuery = '';
+    typingConvIds.clear();
+    sessionConvs = (scenario.conversations || []).map((c) =>
+      Object.assign({}, c, {
+        visibleMessages: (c.messages || []).filter((m) => !(Number(m.delaySeconds) > 0))
+      })
+    );
+    renderChatList();
+  }
+
+  function setTyping(convId, isTyping) {
+    if (isTyping) typingConvIds.add(convId);
+    else typingConvIds.delete(convId);
+
+    if (activeConvId === convId) {
+      const conv = sessionConvs.find((c) => c.id === convId);
+      if (conv) renderThread(conv);
+    } else if (!activeConvId) {
+      renderChatList();
+    }
+  }
+
+  function deliverMessage(convId, msg) {
+    const conv = sessionConvs.find((c) => c.id === convId);
+    if (!conv) return;
+    conv.visibleMessages.push(msg);
+
+    if (activeConvId === convId) {
+      renderThread(conv);
+    } else {
+      conv.unreadCount = (conv.unreadCount || 0) + 1;
+      if (!activeConvId) renderChatList();
+      const body =
+        msg.type === 'image'
+          ? 'Đã gửi một ảnh'
+          : msg.type === 'missed_call'
+          ? msg.text || 'Cuộc gọi nhỡ'
+          : msg.text;
+      global.SMMain.showHeadsUp('messenger', conv.contactName, body, conv.avatarDataUrl, () => {
+        openConversation(conv.id);
+      });
+    }
+  }
+
+  global.SMMessenger = {
+    mount,
+    setTyping,
+    deliverMessage
+  };
+})(window);
+
+</script>
+  <script>
+/* js/app-zalo.js */
+/**
+ * Interactive Zalo Simulator (Vietnamese)
+ */
+(function (global) {
+  let rootEl = null;
+  let sessionConvs = [];
+  let activeConvId = null;
+  let searchQuery = '';
+  let typingConvIds = new Set();
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function avatarHtml(conv) {
+    const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
+    const img = conv.avatarDataUrl
+      ? `<img class="zalo-avatar" src="${esc(conv.avatarDataUrl)}" alt="">`
+      : `<div class="zalo-avatar">${esc(initial)}</div>`;
+    const dot = conv.isOnline ? `<span class="zalo-online-dot"></span>` : '';
+    return `<div class="zalo-avatar-wrap">${img}${dot}</div>`;
+  }
+
+  function lastPreview(conv) {
+    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '' };
+    const last = conv.visibleMessages[conv.visibleMessages.length - 1];
+    let text = last.text || '';
+    if (last.type === 'image') text = last.direction === 'outgoing' ? 'Bạn: [Hình ảnh]' : '[Hình ảnh]';
+    else if (last.type === 'missed_call') text = last.text || 'Cuộc gọi thoại nhỡ';
+    else if (last.direction === 'outgoing') text = `Bạn: ${text}`;
+    return { text, time: last.displayTime || '' };
+  }
+
+  function renderChatList() {
+    const filtered = sessionConvs.filter((c) =>
+      c.contactName.toLowerCase().includes(searchQuery.trim().toLowerCase())
+    );
+
+    const rowsHtml = filtered
+      .map((c) => {
+        const prev = lastPreview(c);
+        const unreadClass = c.unreadCount > 0 ? 'unread' : '';
+        const isTyping = typingConvIds.has(c.id);
+        return `
+        <div class="zalo-chat-row ${unreadClass}" data-open-conv="${esc(c.id)}">
+          ${avatarHtml(c)}
+          <div class="zalo-chat-meta">
+            <div class="zalo-chat-top">
+              <span class="zalo-chat-name">${esc(c.contactName)}</span>
+              <span class="zalo-chat-time">${esc(prev.time)}</span>
+            </div>
+            <div class="zalo-chat-bottom">
+              <span class="zalo-chat-preview">${isTyping ? 'Đang soạn tin...' : esc(prev.text)}</span>
+              ${c.unreadCount > 0 ? `<span class="zalo-badge">${c.unreadCount}</span>` : ''}
+            </div>
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    rootEl.innerHTML = `
+      <div class="zalo-app">
+        <div class="zalo-header">
+          <div class="zalo-search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            <input id="zalo-search-input" class="zalo-search-input" type="search" placeholder="Tìm kiếm" value="${esc(searchQuery)}">
+          </div>
+          <button type="button" class="zalo-header-btn" aria-label="Quét QR">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
+          </button>
+          <button type="button" class="zalo-header-btn" aria-label="Thêm">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+
+        <div class="zalo-sub-tabs">
+          <span class="zalo-sub-tab active">Ưu tiên</span>
+          <span class="zalo-sub-tab">Khác</span>
+        </div>
+
+        <div class="zalo-chat-list">${rowsHtml || '<div style="text-align:center;padding:24px;color:var(--zalo-sub);font-size:13px;">Không có kết quả</div>'}</div>
+
+        <div class="zalo-tab-bar">
+          <button type="button" class="zalo-tab active">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+            <span>Tin nhắn</span>
+          </button>
+          <button type="button" class="zalo-tab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span>Danh bạ</span>
+          </button>
+          <button type="button" class="zalo-tab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Khám phá</span>
+          </button>
+          <button type="button" class="zalo-tab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span>Nhật ký</span>
+          </button>
+          <button type="button" class="zalo-tab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span>Cá nhân</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const searchInput = document.getElementById('zalo-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderChatList();
+        const nextInput = document.getElementById('zalo-search-input');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(searchQuery.length, searchQuery.length);
+        }
+      });
+    }
+
+    rootEl.querySelectorAll('[data-open-conv]').forEach((el) => {
+      el.addEventListener('click', () => {
+        openConversation(el.getAttribute('data-open-conv'));
+      });
+    });
+  }
+
+  function renderThread(conv) {
+    const themeClass = `zalo-theme-${conv.chatColorTheme || 'default'}`;
+    const isTyping = typingConvIds.has(conv.id);
+
+    const bubblesHtml = conv.visibleMessages
+      .map((m) => {
+        const dirClass = m.direction === 'outgoing' ? 'outgoing' : 'incoming';
+
+        if (m.type === 'missed_call') {
+          return `
+            <div class="zalo-row ${dirClass}">
+              <div class="zalo-missed-card">
+                <div class="zalo-missed-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:13.5px;font-weight:600;">${esc(m.text || 'Cuộc gọi thoại nhỡ')}</div>
+                  <div style="font-size:11px;color:var(--zalo-sub);">${esc(m.displayTime || '')} · Chạm để gọi lại</div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        if (m.type === 'image' && m.imageDataUrl) {
+          return `
+            <div class="zalo-row ${dirClass}">
+              <div class="zalo-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
+                <img src="${esc(m.imageDataUrl)}" alt="">
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="zalo-row ${dirClass}">
+            <div class="zalo-bubble">
+              ${esc(m.text)}
+              ${m.displayTime ? `<span class="zalo-bubble-time">${esc(m.displayTime)}</span>` : ''}
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    const typingHtml = isTyping
+      ? `<div class="zalo-row incoming"><div class="zalo-bubble" style="font-style:italic;color:var(--zalo-sub);">Đang soạn tin...</div></div>`
+      : '';
+
+    rootEl.innerHTML = `
+      <div class="zalo-app ${themeClass}">
+        <div class="zalo-thread-header">
+          <div class="zalo-thread-left">
+            <button type="button" class="zalo-back-btn" id="zalo-back-btn" aria-label="Quay lại">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div style="min-width:0;">
+              <div class="zalo-thread-title">${esc(conv.contactName)}</div>
+              <div class="zalo-thread-sub">${esc(conv.statusText || (conv.isOnline ? 'Vừa mới truy cập' : 'Ngoại tuyến'))}</div>
+            </div>
+          </div>
+          <div class="zalo-thread-actions">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68A2 2 0 0 1 22 16.92z"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+        </div>
+
+        <div class="zalo-messages" id="zalo-messages-scroll">
+          ${bubblesHtml}
+          ${typingHtml}
+        </div>
+
+        <form class="zalo-composer" id="zalo-composer-form">
+          <input id="zalo-composer-input" class="zalo-composer-input" type="text" placeholder="Tin nhắn" autocomplete="off">
+          <button type="submit" class="zalo-send-btn">GỬI</button>
+        </form>
+      </div>
+    `;
+
+    const scrollEl = document.getElementById('zalo-messages-scroll');
+    if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+
+    document.getElementById('zalo-back-btn').addEventListener('click', () => {
+      activeConvId = null;
+      renderChatList();
+    });
+
+    rootEl.querySelectorAll('[data-lightbox]').forEach((el) => {
+      el.addEventListener('click', () => {
+        global.SMMain.openLightbox(el.getAttribute('data-lightbox'));
+      });
+    });
+
+    const form = document.getElementById('zalo-composer-form');
+    const input = document.getElementById('zalo-composer-input');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = (input.value || '').trim();
+      if (!text) return;
+      conv.visibleMessages.push({
+        id: 'live-' + Date.now(),
+        type: 'text',
+        direction: 'outgoing',
+        text,
+        imageDataUrl: '',
+        displayTime: global.SMTelemetry.getNowHHMM()
+      });
+      renderThread(conv);
+    });
+  }
+
+  function openConversation(convId) {
+    const conv = sessionConvs.find((c) => c.id === convId);
+    if (!conv) return;
+    conv.unreadCount = 0;
+    activeConvId = convId;
+    renderThread(conv);
+  }
+
+  function mount(container, scenario) {
+    rootEl = container;
+    activeConvId = null;
+    searchQuery = '';
+    typingConvIds.clear();
+    sessionConvs = (scenario.conversations || []).map((c) =>
+      Object.assign({}, c, {
+        visibleMessages: (c.messages || []).filter((m) => !(Number(m.delaySeconds) > 0))
+      })
+    );
+    renderChatList();
+  }
+
+  function setTyping(convId, isTyping) {
+    if (isTyping) typingConvIds.add(convId);
+    else typingConvIds.delete(convId);
+
+    if (activeConvId === convId) {
+      const conv = sessionConvs.find((c) => c.id === convId);
+      if (conv) renderThread(conv);
+    } else if (!activeConvId) {
+      renderChatList();
+    }
+  }
+
+  function deliverMessage(convId, msg) {
+    const conv = sessionConvs.find((c) => c.id === convId);
+    if (!conv) return;
+    conv.visibleMessages.push(msg);
+
+    if (activeConvId === convId) {
+      renderThread(conv);
+    } else {
+      conv.unreadCount = (conv.unreadCount || 0) + 1;
+      if (!activeConvId) renderChatList();
+      const body =
+        msg.type === 'image'
+          ? '[Hình ảnh]'
+          : msg.type === 'missed_call'
+          ? msg.text || 'Cuộc gọi thoại nhỡ'
+          : msg.text;
+      global.SMMain.showHeadsUp('zalo', conv.contactName, body, conv.avatarDataUrl, () => {
+        openConversation(conv.id);
+      });
+    }
+  }
+
+  global.SMZalo = {
+    mount,
+    setTyping,
+    deliverMessage
+  };
+})(window);
+
+</script>
+  <script>
+/* js/setup.js */
+/**
+ * Hidden Scenario Setup Menu (3693690)
+ * Full CRUD for Scenarios, Conversations, Messages, Image Uploads, Settings, and JSON Export/Import.
+ */
+(function (global) {
+  let rootEl = null;
+  let onExitCallback = null;
+  let scenarios = [];
+  let settings = {};
+  let editingScenario = null;
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Không thể đọc file ảnh'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function refreshData() {
+    [scenarios, settings] = await Promise.all([
+      global.SMStorage.getAllScenarios(),
+      global.SMStorage.getSettings()
+    ]);
+  }
+
+  function renderMainList() {
+    const itemsHtml = scenarios
+      .map(
+        (s) => `
+      <div class="setup-scenario-item">
+        <div style="min-width:0;">
+          <div style="font-weight:700;font-size:14.5px;margin-bottom:3px;">${esc(s.name)}</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);">
+            <span class="setup-pill ${s.app === 'zalo' ? 'zalo' : ''}">${s.app === 'zalo' ? 'Zalo' : 'Messenger'}</span>
+            <span>PIN: <strong>${esc(s.pin)}</strong></span>
+            <span>· ${(s.conversations || []).length} chat</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="setup-btn secondary sm" data-edit-id="${esc(s.id)}">Sửa</button>
+          <button type="button" class="setup-btn danger sm" data-del-id="${esc(s.id)}">Xoá</button>
+        </div>
+      </div>`
+      )
+      .join('');
+
+    rootEl.innerHTML = `
+      <div class="setup-header">
+        <span class="setup-title">Cài đặt Kịch bản (3693690)</span>
+        <button type="button" class="setup-btn secondary sm" id="setup-exit-btn">Khoá máy</button>
+      </div>
+      <div class="setup-body">
+        <div class="setup-card">
+          <div class="setup-row">
+            <span class="setup-card-title">Danh sách kịch bản</span>
+            <button type="button" class="setup-btn sm" id="setup-new-btn">+ Thêm mới</button>
+          </div>
+          ${itemsHtml || '<div style="font-size:13px;color:var(--text-muted);">Chưa có kịch bản nào.</div>'}
+        </div>
+
+        <div class="setup-card">
+          <span class="setup-card-title">Giao diện & Thiết bị</span>
+          <div class="setup-row">
+            <span style="font-size:14px;">Chế độ hiển thị mặc định</span>
+            <select id="set-theme" class="setup-select" style="width:auto;">
+              <option value="dark" ${settings.defaultTheme === 'dark' ? 'selected' : ''}>Tối (Dark Mode)</option>
+              <option value="light" ${settings.defaultTheme === 'light' ? 'selected' : ''}>Sáng (Light Mode)</option>
+            </select>
+          </div>
+          <div class="setup-row">
+            <span style="font-size:14px;">Pin dự phòng (%)</span>
+            <input id="set-battery" class="setup-input" type="number" min="1" max="100" value="${Number(settings.fallbackBattery) || 78}" style="width:82px;">
+          </div>
+          <div class="setup-row">
+            <label style="font-size:14px;display:flex;align-items:center;gap:8px;">
+              <input id="set-sound" type="checkbox" ${settings.soundEnabled ? 'checked' : ''}> Âm thanh thông báo
+            </label>
+            <label style="font-size:14px;display:flex;align-items:center;gap:8px;">
+              <input id="set-vibrate" type="checkbox" ${settings.vibrationEnabled ? 'checked' : ''}> Rung
+            </label>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <span class="setup-card-title">Sao lưu & Khôi phục (JSON)</span>
+          <div class="setup-row">
+            <button type="button" class="setup-btn secondary" id="setup-export-btn" style="flex:1;">Xuất JSON</button>
+            <button type="button" class="setup-btn secondary" id="setup-import-btn" style="flex:1;">Nhập JSON</button>
+            <input type="file" id="setup-import-file" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('setup-exit-btn').addEventListener('click', () => {
+      if (typeof onExitCallback === 'function') onExitCallback();
+    });
+
+    document.getElementById('setup-new-btn').addEventListener('click', () => {
+      editingScenario = {
+        id: 'sc-' + Date.now(),
+        name: 'Kịch bản mới',
+        pin: '',
+        app: 'messenger',
+        themeMode: 'system',
+        conversations: [
+          {
+            id: 'conv-' + Date.now(),
+            contactName: 'Người gửi',
+            avatarDataUrl: '',
+            isOnline: true,
+            statusText: 'Đang hoạt động',
+            unreadCount: 1,
+            chatColorTheme: 'default',
+            messages: [
+              {
+                id: 'msg-' + Date.now(),
+                type: 'text',
+                direction: 'incoming',
+                text: 'Alo về gấp nhé!',
+                imageDataUrl: '',
+                displayTime: 'auto',
+                delaySeconds: 3
+              }
+            ]
+          }
+        ]
+      };
+      renderEditor();
+    });
+
+    rootEl.querySelectorAll('[data-edit-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = scenarios.find((s) => s.id === btn.getAttribute('data-edit-id'));
+        if (found) {
+          editingScenario = JSON.parse(JSON.stringify(found));
+          renderEditor();
+        }
+      });
+    });
+
+    rootEl.querySelectorAll('[data-del-id]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await global.SMStorage.deleteScenario(btn.getAttribute('data-del-id'));
+        await refreshData();
+        renderMainList();
+        global.SMMain.showToast('Đã xoá kịch bản');
+      });
+    });
+
+    const savePrefs = async () => {
+      settings.defaultTheme = document.getElementById('set-theme').value;
+      settings.fallbackBattery = Math.max(1, Math.min(100, Number(document.getElementById('set-battery').value) || 78));
+      settings.soundEnabled = document.getElementById('set-sound').checked;
+      settings.vibrationEnabled = document.getElementById('set-vibrate').checked;
+      await global.SMStorage.saveSettings(settings);
+      global.SMMain.applyTheme(settings.defaultTheme);
+      global.SMTelemetry.setFallbackBattery(settings.fallbackBattery);
+      global.SMAudio.setPreferences(settings.soundEnabled, settings.vibrationEnabled);
+      global.SMMain.showToast('Đã lưu cài đặt');
+    };
+
+    document.getElementById('set-theme').addEventListener('change', savePrefs);
+    document.getElementById('set-battery').addEventListener('change', savePrefs);
+    document.getElementById('set-sound').addEventListener('change', savePrefs);
+    document.getElementById('set-vibrate').addEventListener('change', savePrefs);
+
+    document.getElementById('setup-export-btn').addEventListener('click', async () => {
+      const bundle = await global.SMStorage.exportAll();
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `supermessage-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      global.SMMain.showToast('Đã xuất file JSON');
+    });
+
+    const importFile = document.getElementById('setup-import-file');
+    document.getElementById('setup-import-btn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        await global.SMStorage.importBundle(parsed);
+        await refreshData();
+        global.SMMain.applyTheme(settings.defaultTheme);
+        renderMainList();
+        global.SMMain.showToast('Nhập JSON thành công!');
+      } catch (err) {
+        global.SMMain.showToast(err.message || 'Lỗi đọc file JSON');
+      }
+      importFile.value = '';
+    });
+  }
+
+  function renderEditor() {
+    const sc = editingScenario;
+    const convsHtml = (sc.conversations || [])
+      .map(
+        (c, ci) => `
+      <div class="setup-card">
+        <div class="setup-row">
+          <span class="setup-card-title">Cuộc trò chuyện #${ci + 1}</span>
+          <button type="button" class="setup-btn danger sm" data-del-conv="${ci}">Xoá chat</button>
+        </div>
+        <div class="setup-field">
+          <label class="setup-label">Tên người gửi</label>
+          <input class="setup-input" data-conv-field="contactName" data-ci="${ci}" value="${esc(c.contactName)}">
+        </div>
+        <div class="setup-row">
+          <div class="setup-field" style="flex:1;">
+            <label class="setup-label">Màu chủ đề chat</label>
+            <select class="setup-select" data-conv-field="chatColorTheme" data-ci="${ci}">
+              <option value="default" ${c.chatColorTheme === 'default' ? 'selected' : ''}>Mặc định</option>
+              <option value="berry" ${c.chatColorTheme === 'berry' ? 'selected' : ''}>Tím Berry</option>
+              <option value="emerald" ${c.chatColorTheme === 'emerald' ? 'selected' : ''}>Xanh Ngọc</option>
+              <option value="sunset" ${c.chatColorTheme === 'sunset' ? 'selected' : ''}>Hoàng Hôn</option>
+              <option value="ocean" ${c.chatColorTheme === 'ocean' ? 'selected' : ''}>Đại Dương</option>
+              <option value="rose" ${c.chatColorTheme === 'rose' ? 'selected' : ''}>Hoa Hồng</option>
+            </select>
+          </div>
+          <div class="setup-field" style="flex:1;">
+            <label class="setup-label">Avatar (tuỳ chọn)</label>
+            <input type="file" accept="image/*" class="setup-input" data-conv-avatar="${ci}" style="padding:6px;font-size:12px;">
+          </div>
+        </div>
+
+        <div class="setup-row" style="margin-top:4px;">
+          <span class="setup-label">Tin nhắn / Cuộc gọi nhỡ</span>
+          <button type="button" class="setup-btn secondary sm" data-add-msg="${ci}">+ Thêm tin</button>
+        </div>
+
+        ${(c.messages || [])
+          .map(
+            (m, mi) => `
+          <div class="setup-msg-item">
+            <div class="setup-row">
+              <select class="setup-select" data-msg-field="type" data-ci="${ci}" data-mi="${mi}" style="flex:1;">
+                <option value="text" ${m.type === 'text' ? 'selected' : ''}>Tin nhắn chữ</option>
+                <option value="image" ${m.type === 'image' ? 'selected' : ''}>Hình ảnh</option>
+                <option value="missed_call" ${m.type === 'missed_call' ? 'selected' : ''}>Cuộc gọi nhỡ</option>
+              </select>
+              <select class="setup-select" data-msg-field="direction" data-ci="${ci}" data-mi="${mi}" style="flex:1;">
+                <option value="incoming" ${m.direction === 'incoming' ? 'selected' : ''}>Người khác gửi</option>
+                <option value="outgoing" ${m.direction === 'outgoing' ? 'selected' : ''}>Mình gửi</option>
+              </select>
+              <button type="button" class="setup-btn danger sm" data-del-msg="${ci}:${mi}">✕</button>
+            </div>
+            <input class="setup-input" placeholder="Nội dung tin nhắn" data-msg-field="text" data-ci="${ci}" data-mi="${mi}" value="${esc(m.text)}">
+            ${
+              m.type === 'image'
+                ? `<input type="file" accept="image/*" class="setup-input" data-msg-img="${ci}:${mi}" style="padding:6px;font-size:12px;">`
+                : ''
+            }
+            <div class="setup-row">
+              <div class="setup-field" style="flex:1;">
+                <label class="setup-label">Giờ hiển thị (hoặc auto)</label>
+                <input class="setup-input" data-msg-field="displayTime" data-ci="${ci}" data-mi="${mi}" value="${esc(m.displayTime || 'auto')}">
+              </div>
+              <div class="setup-field" style="flex:1;">
+                <label class="setup-label">Độ trễ đến (giây)</label>
+                <input class="setup-input" type="number" min="0" max="600" data-msg-field="delaySeconds" data-ci="${ci}" data-mi="${mi}" value="${Number(m.delaySeconds) || 0}">
+              </div>
+            </div>
+          </div>`
+          )
+          .join('')}
+      </div>`
+      )
+      .join('');
+
+    rootEl.innerHTML = `
+      <div class="setup-header">
+        <button type="button" class="setup-btn secondary sm" id="ed-cancel">← Quay lại</button>
+        <span class="setup-title">Chỉnh sửa kịch bản</span>
+        <button type="button" class="setup-btn sm" id="ed-save">Lưu</button>
+      </div>
+      <div class="setup-body">
+        <div class="setup-card">
+          <div class="setup-field">
+            <label class="setup-label">Tên kịch bản</label>
+            <input id="ed-name" class="setup-input" value="${esc(sc.name)}">
+          </div>
+          <div class="setup-row">
+            <div class="setup-field" style="flex:1;">
+              <label class="setup-label">Mã PIN mở khoá (4-8 số)</label>
+              <input id="ed-pin" class="setup-input" type="tel" maxlength="8" value="${esc(sc.pin)}">
+            </div>
+            <div class="setup-field" style="flex:1;">
+              <label class="setup-label">Ứng dụng</label>
+              <select id="ed-app" class="setup-select">
+                <option value="messenger" ${sc.app === 'messenger' ? 'selected' : ''}>Messenger</option>
+                <option value="zalo" ${sc.app === 'zalo' ? 'selected' : ''}>Zalo</option>
+              </select>
+            </div>
+          </div>
+          <div class="setup-field">
+            <label class="setup-label">Chế độ Sáng/Tối riêng cho kịch bản</label>
+            <select id="ed-theme" class="setup-select">
+              <option value="system" ${sc.themeMode === 'system' ? 'selected' : ''}>Theo cài đặt chung</option>
+              <option value="dark" ${sc.themeMode === 'dark' ? 'selected' : ''}>Luôn Tối (Dark)</option>
+              <option value="light" ${sc.themeMode === 'light' ? 'selected' : ''}>Luôn Sáng (Light)</option>
+            </select>
+          </div>
+        </div>
+
+        ${convsHtml}
+
+        <button type="button" class="setup-btn secondary" id="ed-add-conv">+ Thêm cuộc trò chuyện</button>
+      </div>
+    `;
+
+    document.getElementById('ed-cancel').addEventListener('click', renderMainList);
+
+    document.getElementById('ed-name').addEventListener('input', (e) => { sc.name = e.target.value; });
+    document.getElementById('ed-pin').addEventListener('input', (e) => { sc.pin = e.target.value.replace(/\D/g, ''); });
+    document.getElementById('ed-app').addEventListener('change', (e) => { sc.app = e.target.value; });
+    document.getElementById('ed-theme').addEventListener('change', (e) => { sc.themeMode = e.target.value; });
+
+    rootEl.querySelectorAll('[data-conv-field]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const ci = Number(el.getAttribute('data-ci'));
+        sc.conversations[ci][el.getAttribute('data-conv-field')] = el.value;
+      });
+    });
+
+    rootEl.querySelectorAll('[data-conv-avatar]').forEach((el) => {
+      el.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const ci = Number(el.getAttribute('data-conv-avatar'));
+        sc.conversations[ci].avatarDataUrl = await readFileAsDataUrl(file);
+        global.SMMain.showToast('Đã tải ảnh đại diện');
+      });
+    });
+
+    rootEl.querySelectorAll('[data-msg-field]').forEach((el) => {
+      const handler = () => {
+        const ci = Number(el.getAttribute('data-ci'));
+        const mi = Number(el.getAttribute('data-mi'));
+        const field = el.getAttribute('data-msg-field');
+        sc.conversations[ci].messages[mi][field] =
+          field === 'delaySeconds' ? Math.max(0, Number(el.value) || 0) : el.value;
+        if (field === 'type') renderEditor();
+      };
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', handler);
+    });
+
+    rootEl.querySelectorAll('[data-msg-img]').forEach((el) => {
+      el.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const [ci, mi] = el.getAttribute('data-msg-img').split(':').map(Number);
+        sc.conversations[ci].messages[mi].imageDataUrl = await readFileAsDataUrl(file);
+        global.SMMain.showToast('Đã đính kèm ảnh');
+      });
+    });
+
+    rootEl.querySelectorAll('[data-del-conv]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sc.conversations.splice(Number(btn.getAttribute('data-del-conv')), 1);
+        renderEditor();
+      });
+    });
+
+    rootEl.querySelectorAll('[data-add-msg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ci = Number(btn.getAttribute('data-add-msg'));
+        sc.conversations[ci].messages.push({
+          id: 'msg-' + Date.now(),
+          type: 'text',
+          direction: 'incoming',
+          text: '',
+          imageDataUrl: '',
+          displayTime: 'auto',
+          delaySeconds: 0
+        });
+        renderEditor();
+      });
+    });
+
+    rootEl.querySelectorAll('[data-del-msg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [ci, mi] = btn.getAttribute('data-del-msg').split(':').map(Number);
+        sc.conversations[ci].messages.splice(mi, 1);
+        renderEditor();
+      });
+    });
+
+    document.getElementById('ed-add-conv').addEventListener('click', () => {
+      sc.conversations.push({
+        id: 'conv-' + Date.now(),
+        contactName: 'Liên hệ mới',
+        avatarDataUrl: '',
+        isOnline: true,
+        statusText: 'Đang hoạt động',
+        unreadCount: 0,
+        chatColorTheme: 'default',
+        messages: []
+      });
+      renderEditor();
+    });
+
+    document.getElementById('ed-save').addEventListener('click', async () => {
+      if (!sc.name.trim()) {
+        global.SMMain.showToast('Vui lòng nhập tên kịch bản');
+        return;
+      }
+      if (!/^[0-9]{4,8}$/.test(sc.pin) || sc.pin === '3693690') {
+        global.SMMain.showToast('Mã PIN phải gồm 4-8 chữ số và khác 3693690');
+        return;
+      }
+      const dup = scenarios.find((x) => x.pin === sc.pin && x.id !== sc.id);
+      if (dup) {
+        global.SMMain.showToast(`PIN "${sc.pin}" đã được dùng bởi "${dup.name}"`);
+        return;
+      }
+      await global.SMStorage.saveScenario(sc);
+      await refreshData();
+      renderMainList();
+      global.SMMain.showToast('Đã lưu kịch bản!');
+    });
+  }
+
+  async function mount(container, onExit) {
+    rootEl = container;
+    onExitCallback = onExit;
+    await refreshData();
+    renderMainList();
+  }
+
+  global.SMSetup = {
+    mount
+  };
+})(window);
+
+</script>
+  <script>
+/* js/main.js */
+/**
+ * SuperMessage Bootstrap, Theme Controller, Screen Router & Notification Banner
+ */
+(function (global) {
+  let headsUpTimer = null;
+  let toastTimer = null;
+  let globalSettings = null;
+
+  function applyTheme(theme) {
+    const appEl = document.getElementById('app');
+    if (appEl) {
+      appEl.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+    }
+  }
+
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach((el) => {
+      el.classList.toggle('active', el.id === screenId);
+    });
+    const sb = document.getElementById('status-bar');
+    if (sb) {
+      sb.classList.toggle('on-lock', screenId === 'screen-lock');
+    }
+  }
+
+  function lockDevice() {
+    global.SMScheduler.clearAll();
+    hideHeadsUp();
+    applyTheme(globalSettings ? globalSettings.defaultTheme : 'dark');
+    global.SMLockScreen.reset();
+    showScreen('screen-lock');
+  }
+
+  function launchScenario(scenario) {
+    const theme =
+      scenario.themeMode && scenario.themeMode !== 'system'
+        ? scenario.themeMode
+        : globalSettings.defaultTheme;
+    applyTheme(theme);
+
+    const msgRoot = document.getElementById('messenger-root');
+    const zaloRoot = document.getElementById('zalo-root');
+    const isZalo = scenario.app === 'zalo';
+
+    msgRoot.classList.toggle('hidden', isZalo);
+    zaloRoot.classList.toggle('hidden', !isZalo);
+
+    const controller = isZalo ? global.SMZalo : global.SMMessenger;
+    controller.mount(isZalo ? zaloRoot : msgRoot, scenario);
+    showScreen('screen-app');
+
+    global.SMScheduler.scheduleScenario(scenario, {
+      onTyping: (convId, isTyping) => controller.setTyping(convId, isTyping),
+      onDeliver: (convId, msg) => {
+        global.SMAudio.notify(scenario.app);
+        controller.deliverMessage(convId, msg);
+      }
+    });
+  }
+
+  async function openSetup() {
+    global.SMScheduler.clearAll();
+    hideHeadsUp();
+    applyTheme(globalSettings ? globalSettings.defaultTheme : 'dark');
+    showScreen('screen-setup');
+    await global.SMSetup.mount(document.getElementById('setup-root'), async () => {
+      globalSettings = await global.SMStorage.getSettings();
+      lockDevice();
+    });
+  }
+
+  function showHeadsUp(app, title, body, avatarUrl, onClick) {
+    const banner = document.getElementById('heads-up-banner');
+    const badge = document.getElementById('hu-app-badge');
+    const avatar = document.getElementById('hu-avatar');
+    const titleEl = document.getElementById('hu-title');
+    const bodyEl = document.getElementById('hu-body');
+    if (!banner) return;
+
+    badge.textContent = app === 'zalo' ? 'Z' : 'M';
+    badge.style.background = app === 'zalo' ? '#0068ff' : '#0084ff';
+    if (avatarUrl) {
+      avatar.src = avatarUrl;
+      avatar.classList.remove('hidden');
+    } else {
+      avatar.removeAttribute('src');
+      avatar.classList.add('hidden');
+    }
+    titleEl.textContent = title;
+    bodyEl.textContent = body;
+
+    banner.onclick = () => {
+      hideHeadsUp();
+      if (typeof onClick === 'function') onClick();
+    };
+
+    banner.classList.remove('hidden');
+    clearTimeout(headsUpTimer);
+    headsUpTimer = setTimeout(hideHeadsUp, 4200);
+  }
+
+  function hideHeadsUp() {
+    const banner = document.getElementById('heads-up-banner');
+    if (banner) banner.classList.add('hidden');
+  }
+
+  function openLightbox(src) {
+    const lb = document.getElementById('lightbox');
+    const img = document.getElementById('lightbox-img');
+    if (lb && img && src) {
+      img.src = src;
+      lb.classList.remove('hidden');
+    }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+  }
+
+  async function bootstrap() {
+    await global.SMDefaults.ensureSeeded();
+    globalSettings = await global.SMStorage.getSettings();
+
+    applyTheme(globalSettings.defaultTheme || 'dark');
+    global.SMAudio.setPreferences(globalSettings.soundEnabled, globalSettings.vibrationEnabled);
+    global.SMTelemetry.init(globalSettings.fallbackBattery, () => {
+      const lockScreen = document.getElementById('screen-lock');
+      if (lockScreen && !lockScreen.classList.contains('active')) {
+        lockDevice();
+      }
+    });
+
+    global.SMLockScreen.init({
+      onUnlockScenario: launchScenario,
+      onOpenSetup: openSetup
+    });
+
+    const lbClose = document.getElementById('lightbox-close');
+    const lb = document.getElementById('lightbox');
+    if (lbClose && lb) {
+      lbClose.addEventListener('click', () => lb.classList.add('hidden'));
+      lb.addEventListener('click', (e) => {
+        if (e.target === lb) lb.classList.add('hidden');
+      });
+    }
+
+    lockDevice();
+  }
+
+  global.SMMain = {
+    applyTheme,
+    showHeadsUp,
+    openLightbox,
+    showToast,
+    lockDevice
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  } else {
+    bootstrap();
+  }
+})(window);
+
+</script>
+</body>
+</html>

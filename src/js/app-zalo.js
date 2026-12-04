@@ -1,0 +1,300 @@
+/**
+ * Interactive Zalo Simulator (Vietnamese)
+ */
+(function (global) {
+  let rootEl = null;
+  let sessionConvs = [];
+  let activeConvId = null;
+  let searchQuery = '';
+  let typingConvIds = new Set();
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function avatarHtml(conv) {
+    const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
+    const img = conv.avatarDataUrl
+      ? `<img class="zalo-avatar" src="${esc(conv.avatarDataUrl)}" alt="">`
+      : `<div class="zalo-avatar">${esc(initial)}</div>`;
+    const dot = conv.isOnline ? `<span class="zalo-online-dot"></span>` : '';
+    return `<div class="zalo-avatar-wrap">${img}${dot}</div>`;
+  }
+
+  function lastPreview(conv) {
+    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '' };
+    const last = conv.visibleMessages[conv.visibleMessages.length - 1];
+    let text = last.text || '';
+    if (last.type === 'image') text = last.direction === 'outgoing' ? 'Bạn: [Hình ảnh]' : '[Hình ảnh]';
+    else if (last.type === 'missed_call') text = last.text || 'Cuộc gọi thoại nhỡ';
+    else if (last.direction === 'outgoing') text = `Bạn: ${text}`;
+    return { text, time: last.displayTime || '' };
+  }
+
+  function renderChatList() {
+    const filtered = sessionConvs.filter((c) =>
+      c.contactName.toLowerCase().includes(searchQuery.trim().toLowerCase())
+    );
+
+    const rowsHtml = filtered
+      .map((c) => {
+        const prev = lastPreview(c);
+        const unreadClass = c.unreadCount > 0 ? 'unread' : '';
+        const isTyping = typingConvIds.has(c.id);
+        return `
+        <div class="zalo-chat-row ${unreadClass}" data-open-conv="${esc(c.id)}">
+          ${avatarHtml(c)}
+          <div class="zalo-chat-meta">
+            <div class="zalo-chat-top">
+              <span class="zalo-chat-name">${esc(c.contactName)}</span>
+              <span class="zalo-chat-time">${esc(prev.time)}</span>
+            </div>
+            <div class="zalo-chat-bottom">
+              <span class="zalo-chat-preview">${isTyping ? 'Đang soạn tin...' : esc(prev.text)}</span>
+              ${c.unreadCount > 0 ? `<span class="zalo-badge">${c.unreadCount}</span>` : ''}
+            </div>
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    rootEl.innerHTML = `
+      <div class="zalo-app">
+        <div class="zalo-header">
+          <div class="zalo-search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            <input id="zalo-search-input" class="zalo-search-input" type="search" placeholder="Tìm kiếm" value="${esc(searchQuery)}">
+          </div>
+          <button type="button" class="zalo-header-btn" aria-label="Quét QR">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
+          </button>
+          <button type="button" class="zalo-header-btn" aria-label="Thêm">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+
+        <div class="zalo-sub-tabs">
+          <span class="zalo-sub-tab active">Ưu tiên</span>
+          <span class="zalo-sub-tab">Khác</span>
+        </div>
+
+        <div class="zalo-chat-list">${rowsHtml || '<div style="text-align:center;padding:24px;color:var(--zalo-sub);font-size:13px;">Không có kết quả</div>'}</div>
+
+        <div class="zalo-tab-bar">
+          <button type="button" class="zalo-tab active">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+            <span>Tin nhắn</span>
+          </button>
+          <button type="button" class="zalo-tab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span>Danh bạ</span>
+          </button>
+          <button type="button" class="zalo-tab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Khám phá</span>
+          </button>
+          <button type="button" class="zalo-tab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span>Nhật ký</span>
+          </button>
+          <button type="button" class="zalo-tab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span>Cá nhân</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const searchInput = document.getElementById('zalo-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderChatList();
+        const nextInput = document.getElementById('zalo-search-input');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(searchQuery.length, searchQuery.length);
+        }
+      });
+    }
+
+    rootEl.querySelectorAll('[data-open-conv]').forEach((el) => {
+      el.addEventListener('click', () => {
+        openConversation(el.getAttribute('data-open-conv'));
+      });
+    });
+  }
+
+  function renderThread(conv) {
+    const themeClass = `zalo-theme-${conv.chatColorTheme || 'default'}`;
+    const isTyping = typingConvIds.has(conv.id);
+
+    const bubblesHtml = conv.visibleMessages
+      .map((m) => {
+        const dirClass = m.direction === 'outgoing' ? 'outgoing' : 'incoming';
+
+        if (m.type === 'missed_call') {
+          return `
+            <div class="zalo-row ${dirClass}">
+              <div class="zalo-missed-card">
+                <div class="zalo-missed-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:13.5px;font-weight:600;">${esc(m.text || 'Cuộc gọi thoại nhỡ')}</div>
+                  <div style="font-size:11px;color:var(--zalo-sub);">${esc(m.displayTime || '')} · Chạm để gọi lại</div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        if (m.type === 'image' && m.imageDataUrl) {
+          return `
+            <div class="zalo-row ${dirClass}">
+              <div class="zalo-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
+                <img src="${esc(m.imageDataUrl)}" alt="">
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="zalo-row ${dirClass}">
+            <div class="zalo-bubble">
+              ${esc(m.text)}
+              ${m.displayTime ? `<span class="zalo-bubble-time">${esc(m.displayTime)}</span>` : ''}
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    const typingHtml = isTyping
+      ? `<div class="zalo-row incoming"><div class="zalo-bubble" style="font-style:italic;color:var(--zalo-sub);">Đang soạn tin...</div></div>`
+      : '';
+
+    rootEl.innerHTML = `
+      <div class="zalo-app ${themeClass}">
+        <div class="zalo-thread-header">
+          <div class="zalo-thread-left">
+            <button type="button" class="zalo-back-btn" id="zalo-back-btn" aria-label="Quay lại">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div style="min-width:0;">
+              <div class="zalo-thread-title">${esc(conv.contactName)}</div>
+              <div class="zalo-thread-sub">${esc(conv.statusText || (conv.isOnline ? 'Vừa mới truy cập' : 'Ngoại tuyến'))}</div>
+            </div>
+          </div>
+          <div class="zalo-thread-actions">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68A2 2 0 0 1 22 16.92z"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+        </div>
+
+        <div class="zalo-messages" id="zalo-messages-scroll">
+          ${bubblesHtml}
+          ${typingHtml}
+        </div>
+
+        <form class="zalo-composer" id="zalo-composer-form">
+          <input id="zalo-composer-input" class="zalo-composer-input" type="text" placeholder="Tin nhắn" autocomplete="off">
+          <button type="submit" class="zalo-send-btn">GỬI</button>
+        </form>
+      </div>
+    `;
+
+    const scrollEl = document.getElementById('zalo-messages-scroll');
+    if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+
+    document.getElementById('zalo-back-btn').addEventListener('click', () => {
+      activeConvId = null;
+      renderChatList();
+    });
+
+    rootEl.querySelectorAll('[data-lightbox]').forEach((el) => {
+      el.addEventListener('click', () => {
+        global.SMMain.openLightbox(el.getAttribute('data-lightbox'));
+      });
+    });
+
+    const form = document.getElementById('zalo-composer-form');
+    const input = document.getElementById('zalo-composer-input');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = (input.value || '').trim();
+      if (!text) return;
+      conv.visibleMessages.push({
+        id: 'live-' + Date.now(),
+        type: 'text',
+        direction: 'outgoing',
+        text,
+        imageDataUrl: '',
+        displayTime: global.SMTelemetry.getNowHHMM()
+      });
+      renderThread(conv);
+    });
+  }
+
+  function openConversation(convId) {
+    const conv = sessionConvs.find((c) => c.id === convId);
+    if (!conv) return;
+    conv.unreadCount = 0;
+    activeConvId = convId;
+    renderThread(conv);
+  }
+
+  function mount(container, scenario) {
+    rootEl = container;
+    activeConvId = null;
+    searchQuery = '';
+    typingConvIds.clear();
+    sessionConvs = (scenario.conversations || []).map((c) =>
+      Object.assign({}, c, {
+        visibleMessages: (c.messages || []).filter((m) => !(Number(m.delaySeconds) > 0))
+      })
+    );
+    renderChatList();
+  }
+
+  function setTyping(convId, isTyping) {
+    if (isTyping) typingConvIds.add(convId);
+    else typingConvIds.delete(convId);
+
+    if (activeConvId === convId) {
+      const conv = sessionConvs.find((c) => c.id === convId);
+      if (conv) renderThread(conv);
+    } else if (!activeConvId) {
+      renderChatList();
+    }
+  }
+
+  function deliverMessage(convId, msg) {
+    const conv = sessionConvs.find((c) => c.id === convId);
+    if (!conv) return;
+    conv.visibleMessages.push(msg);
+
+    if (activeConvId === convId) {
+      renderThread(conv);
+    } else {
+      conv.unreadCount = (conv.unreadCount || 0) + 1;
+      if (!activeConvId) renderChatList();
+      const body =
+        msg.type === 'image'
+          ? '[Hình ảnh]'
+          : msg.type === 'missed_call'
+          ? msg.text || 'Cuộc gọi thoại nhỡ'
+          : msg.text;
+      global.SMMain.showHeadsUp('zalo', conv.contactName, body, conv.avatarDataUrl, () => {
+        openConversation(conv.id);
+      });
+    }
+  }
+
+  global.SMZalo = {
+    mount,
+    setTyping,
+    deliverMessage
+  };
+})(window);

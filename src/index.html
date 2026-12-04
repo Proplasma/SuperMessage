@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SuperMessage</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/oneui.css">
+  <link rel="stylesheet" href="css/messenger.css">
+  <link rel="stylesheet" href="css/zalo.css">
+  <link rel="stylesheet" href="css/setup.css">
+</head>
+<body>
+  <div id="app" data-theme="dark">
+    <!-- Persistent Samsung One UI 8.0 Status Bar -->
+    <header id="status-bar" class="status-bar" aria-label="Status bar">
+      <div class="sb-left">
+        <span id="sb-clock" class="sb-clock" title="">00:00</span>
+        <div id="sb-notif-icons" class="sb-notif-icons"></div>
+      </div>
+      <div class="sb-right">
+        <!-- VoLTE / 5G -->
+        <span class="sb-net-badge">5G</span>
+        <!-- Signal Bars -->
+        <svg class="sb-icon" viewBox="0 0 18 14" width="15" height="12" aria-hidden="true">
+          <rect x="1" y="9" width="2.5" height="4" rx="0.6" fill="currentColor"/>
+          <rect x="5" y="6.5" width="2.5" height="6.5" rx="0.6" fill="currentColor"/>
+          <rect x="9" y="4" width="2.5" height="9" rx="0.6" fill="currentColor"/>
+          <rect x="13" y="1" width="2.5" height="12" rx="0.6" fill="currentColor"/>
+        </svg>
+        <!-- Wi-Fi -->
+        <svg class="sb-icon" viewBox="0 0 18 14" width="15" height="12" aria-hidden="true">
+          <path d="M9 11.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm-3.5-2.6a5 5 0 0 1 7 0l-1.2 1.2a3.3 3.3 0 0 0-4.6 0L5.5 9.2zm-2.8-2.8a9 9 0 0 1 12.6 0l-1.2 1.2a7.3 7.3 0 0 0-10.2 0L2.7 6.4zM.5 3.8a12.3 12.3 0 0 1 17 0l-1.2 1.2a10.6 10.6 0 0 0-14.6 0L.5 3.8z" fill="currentColor"/>
+        </svg>
+        <!-- Battery -->
+        <span id="sb-battery-pct" class="sb-battery-pct">78%</span>
+        <div class="sb-battery" aria-hidden="true">
+          <div class="sb-battery-body">
+            <div id="sb-battery-fill" class="sb-battery-fill" style="width: 78%;"></div>
+          </div>
+          <div class="sb-battery-tip"></div>
+          <svg id="sb-battery-bolt" class="sb-battery-bolt hidden" viewBox="0 0 10 14" width="8" height="11">
+            <path d="M5.5 0L1 7.5h3.5L3.5 14 9 6.5H5.5L5.5 0z" fill="#000"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Heads-Up Notification Banner -->
+    <div id="heads-up-banner" class="heads-up-banner hidden" role="alert">
+      <div id="hu-app-badge" class="hu-app-badge"></div>
+      <img id="hu-avatar" class="hu-avatar" alt="">
+      <div class="hu-content">
+        <div class="hu-top">
+          <span id="hu-title" class="hu-title"></span>
+          <span class="hu-now">bây giờ</span>
+        </div>
+        <div id="hu-body" class="hu-body"></div>
+      </div>
+    </div>
+
+    <!-- Screen 1: Samsung One UI 8.0 PIN Lock Screen -->
+    <main id="screen-lock" class="screen active">
+      <div class="lock-bg"></div>
+      <div class="lock-content">
+        <div class="lock-header">
+          <svg class="lock-padlock" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="3"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <div id="lock-big-clock" class="lock-big-clock">00:00</div>
+          <div id="lock-date" class="lock-date">Thứ Bảy, 5 tháng 12</div>
+        </div>
+
+        <div class="lock-pin-section">
+          <div id="lock-prompt" class="lock-prompt">Nhập mã PIN</div>
+          <div id="pin-dots" class="pin-dots" aria-live="polite"></div>
+          <div id="lock-error" class="lock-error" role="status"></div>
+        </div>
+
+        <div class="pin-keypad" role="group" aria-label="Bàn phím mã PIN">
+          <button type="button" class="pin-key" data-key="1"><span class="pk-num">1</span><span class="pk-sub">&nbsp;</span></button>
+          <button type="button" class="pin-key" data-key="2"><span class="pk-num">2</span><span class="pk-sub">ABC</span></button>
+          <button type="button" class="pin-key" data-key="3"><span class="pk-num">3</span><span class="pk-sub">DEF</span></button>
+          <button type="button" class="pin-key" data-key="4"><span class="pk-num">4</span><span class="pk-sub">GHI</span></button>
+          <button type="button" class="pin-key" data-key="5"><span class="pk-num">5</span><span class="pk-sub">JKL</span></button>
+          <button type="button" class="pin-key" data-key="6"><span class="pk-num">6</span><span class="pk-sub">MNO</span></button>
+          <button type="button" class="pin-key" data-key="7"><span class="pk-num">7</span><span class="pk-sub">PQRS</span></button>
+          <button type="button" class="pin-key" data-key="8"><span class="pk-num">8</span><span class="pk-sub">TUV</span></button>
+          <button type="button" class="pin-key" data-key="9"><span class="pk-num">9</span><span class="pk-sub">WXYZ</span></button>
+          <button type="button" class="pin-key pin-key-fn" data-action="backspace" aria-label="Xoá">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+              <line x1="18" y1="9" x2="12" y2="15"></line>
+              <line x1="12" y1="9" x2="18" y2="15"></line>
+            </svg>
+          </button>
+          <button type="button" class="pin-key" data-key="0"><span class="pk-num">0</span></button>
+          <button type="button" class="pin-key pin-key-ok" data-action="ok" aria-label="OK">OK</button>
+        </div>
+
+        <div class="lock-footer">
+          <span class="lock-emergency">Cuộc gọi khẩn cấp</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Screen 2: Simulated Messenger / Zalo App Viewport -->
+    <section id="screen-app" class="screen">
+      <div id="messenger-root" class="app-root hidden"></div>
+      <div id="zalo-root" class="app-root hidden"></div>
+    </section>
+
+    <!-- Screen 3: Hidden Scenario Setup Menu (3693690) -->
+    <section id="screen-setup" class="screen">
+      <div id="setup-root" class="setup-root"></div>
+    </section>
+
+    <!-- Fullscreen Image Lightbox -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Đóng">✕</button>
+      <img id="lightbox-img" class="lightbox-img" alt="">
+    </div>
+
+    <!-- Brief Toast -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- One UI 8.0 Bottom Gesture Pill -->
+    <div class="nav-gesture-bar" aria-hidden="true">
+      <div class="nav-gesture-pill"></div>
+    </div>
+  </div>
+
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/defaults.js"></script>
+  <script defer src="js/telemetry.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/scheduler.js"></script>
+  <script defer src="js/lockscreen.js"></script>
+  <script defer src="js/app-messenger.js"></script>
+  <script defer src="js/app-zalo.js"></script>
+  <script defer src="js/setup.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
