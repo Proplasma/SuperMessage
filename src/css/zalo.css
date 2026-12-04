@@ -151,6 +151,15 @@
   flex-shrink: 0;
 }
 
+.zalo-avatar-wrap.xs {
+  width: 28px;
+  height: 28px;
+}
+
+.zalo-avatar-wrap.xs .zalo-avatar {
+  font-size: 11px;
+}
+
 .zalo-avatar {
   width: 100%;
   height: 100%;

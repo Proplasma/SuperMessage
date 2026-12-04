@@ -34,14 +34,14 @@
     return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
   }
 
-  function avatarHtml(conv) {
+  function avatarHtml(conv, sizeClass) {
     const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
     const bg = colorFor(conv.contactName);
     const img = conv.avatarDataUrl
       ? `<img class="zalo-avatar" src="${esc(conv.avatarDataUrl)}" alt="">`
       : `<div class="zalo-avatar" style="background:${bg};">${esc(initial)}</div>`;
-    const dot = conv.isOnline ? `<span class="zalo-online-dot"></span>` : '';
-    return `<div class="zalo-avatar-wrap">${img}${dot}</div>`;
+    const dot = conv.isOnline && !sizeClass ? `<span class="zalo-online-dot"></span>` : '';
+    return `<div class="zalo-avatar-wrap ${sizeClass || ''}">${img}${dot}</div>`;
   }
 
   function lastPreview(conv) {
@@ -167,12 +167,21 @@
     const isTyping = typingConvIds.has(conv.id);
 
     const bubblesHtml = conv.visibleMessages
-      .map((m) => {
+      .map((m, idx) => {
         const dirClass = m.direction === 'outgoing' ? 'outgoing' : 'incoming';
+        const prev = idx > 0 ? conv.visibleMessages[idx - 1] : null;
+        const isFirstInGroup = !prev || prev.direction !== m.direction;
+        const smallAvatar =
+          m.direction === 'incoming'
+            ? isFirstInGroup
+              ? avatarHtml(conv, 'xs')
+              : '<div style="width:28px;flex-shrink:0;"></div>'
+            : '';
 
         if (m.type === 'missed_call') {
           return `
             <div class="zalo-row ${dirClass}">
+              ${smallAvatar}
               <div class="zalo-missed-card" data-lag-action="Đang thực hiện cuộc gọi..." style="cursor:pointer;">
                 <div class="zalo-missed-icon">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
@@ -188,6 +197,7 @@
         if (m.type === 'image' && m.imageDataUrl) {
           return `
             <div class="zalo-row ${dirClass}">
+              ${smallAvatar}
               <div class="zalo-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
                 <img src="${esc(m.imageDataUrl)}" alt="">
               </div>
@@ -196,6 +206,7 @@
 
         return `
           <div class="zalo-row ${dirClass}">
+            ${smallAvatar}
             <div class="zalo-bubble">
               ${esc(m.text)}
               ${m.displayTime ? `<span class="zalo-bubble-time">${esc(m.displayTime)}</span>` : ''}
