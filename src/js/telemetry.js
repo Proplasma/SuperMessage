@@ -36,7 +36,7 @@
     const pctEl = document.getElementById('sb-battery-pct');
     const fillEl = document.getElementById('sb-battery-fill');
     const boltEl = document.getElementById('sb-battery-bolt');
-    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (pctEl) pctEl.textContent = `${pct}`;
     if (fillEl) {
       fillEl.style.width = `${pct}%`;
       fillEl.style.background = pct <= 15 && !isCharging ? '#ff4d4f' : isCharging ? '#34d399' : 'currentColor';

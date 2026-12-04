@@ -340,46 +340,47 @@ input, textarea, select {
   letter-spacing: -0.2px;
 }
 
-.sb-battery-pct {
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.sb-battery {
+.sb-battery-pill {
   position: relative;
+  min-width: 28px;
+  height: 14px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.35);
+  overflow: hidden;
   display: flex;
   align-items: center;
-}
-
-.sb-battery-body {
-  width: 20px;
-  height: 10.5px;
-  border: 1.4px solid currentColor;
-  border-radius: 2.5px;
-  padding: 1.2px;
-  display: flex;
-  align-items: center;
+  justify-content: center;
+  gap: 1px;
 }
 
 .sb-battery-fill {
-  height: 100%;
-  border-radius: 1px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
   background: currentColor;
+  opacity: 0.9;
   transition: width 0.3s ease;
 }
 
-.sb-battery-tip {
-  width: 1.8px;
-  height: 4.5px;
-  background: currentColor;
-  border-radius: 0 1px 1px 0;
-  margin-left: 1px;
+.sb-battery-pct {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--bg-primary);
+  line-height: 1;
+}
+
+.status-bar.on-lock .sb-battery-pct {
+  color: #070b14;
 }
 
 .sb-battery-bolt {
-  position: absolute;
-  left: 5px;
-  top: -0.5px;
+  position: relative;
+  z-index: 1;
+  color: var(--bg-primary);
 }
 
 /* Heads-Up Notification Banner */
@@ -632,8 +633,9 @@ input, textarea, select {
 </style>
   <style>
 /* css/messenger.css */
-/* Facebook Messenger Android UI Simulation */
+/* Facebook Messenger Android UI (Matched to real One UI 8.0 screenshots) */
 .msg-app {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -648,7 +650,8 @@ input, textarea, select {
   --msg-text: #f2f3f5;
   --msg-sub: #8e9299;
   --msg-incoming: #26272a;
-  --msg-border: rgba(255, 255, 255, 0.07);
+  --msg-card-btn: #3a3b3e;
+  --msg-border: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="light"] .msg-app {
@@ -658,12 +661,13 @@ input, textarea, select {
   --msg-text: #050505;
   --msg-sub: #65676b;
   --msg-incoming: #f0f2f5;
-  --msg-border: rgba(0, 0, 0, 0.07);
+  --msg-card-btn: #e4e6eb;
+  --msg-border: rgba(0, 0, 0, 0.08);
 }
 
 /* Chat Color Themes */
 .msg-theme-default { --msg-accent: #0084ff; --msg-bubble-out: #0084ff; }
-.msg-theme-berry   { --msg-accent: #a033ff; --msg-bubble-out: linear-gradient(135deg, #7f00ff, #e100ff); }
+.msg-theme-berry   { --msg-accent: #6c72ff; --msg-bubble-out: linear-gradient(135deg, #6c5ce7, #a033ff); }
 .msg-theme-emerald { --msg-accent: #00a86b; --msg-bubble-out: linear-gradient(135deg, #00b09b, #00897b); }
 .msg-theme-sunset  { --msg-accent: #ff5722; --msg-bubble-out: linear-gradient(135deg, #ff512f, #f09819); }
 .msg-theme-ocean   { --msg-accent: #0099ff; --msg-bubble-out: linear-gradient(135deg, #0072ff, #00c6ff); }
@@ -674,85 +678,46 @@ input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px 6px;
+  padding: 10px 16px 8px;
 }
 
-.msg-header-left {
+.msg-wordmark {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.9px;
+  line-height: 1;
+}
+
+.msg-header-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
-.msg-menu-btn {
-  width: 32px;
-  height: 32px;
+.msg-clean-btn {
   border: none;
   background: transparent;
   color: var(--msg-text);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 2px;
   cursor: pointer;
 }
 
-.msg-title {
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-}
-
-.msg-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.msg-icon-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: none;
-  background: var(--msg-input);
-  color: var(--msg-text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-/* Meta AI Search Bar */
+/* Search Bar */
 .msg-search-wrap {
-  padding: 4px 16px 10px;
+  padding: 2px 14px 10px;
 }
 
 .msg-search-box {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   background: var(--msg-input);
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 9px 14px;
   color: var(--msg-sub);
-}
-
-.msg-meta-ai-ring {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: conic-gradient(from 180deg, #0084ff, #a033ff, #00c6ff, #0084ff);
-  padding: 2.5px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.msg-meta-ai-ring::after {
-  content: '';
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: var(--msg-input);
 }
 
 .msg-search-input {
@@ -760,7 +725,7 @@ input, textarea, select {
   border: none;
   background: transparent;
   color: var(--msg-text);
-  font-size: 14.5px;
+  font-size: 15px;
   outline: none;
 }
 
@@ -772,7 +737,7 @@ input, textarea, select {
 .msg-stories {
   display: flex;
   gap: 14px;
-  padding: 6px 16px 12px;
+  padding: 14px 14px 10px;
   overflow-x: auto;
   flex-shrink: 0;
 }
@@ -781,8 +746,8 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  width: 62px;
+  gap: 6px;
+  width: 68px;
   flex-shrink: 0;
   cursor: pointer;
   position: relative;
@@ -790,18 +755,18 @@ input, textarea, select {
 
 .msg-note-pill {
   position: absolute;
-  top: -6px;
+  top: -11px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--msg-surface);
-  border: 1px solid var(--msg-border);
+  background: var(--msg-incoming);
   color: var(--msg-text);
-  font-size: 9.5px;
-  padding: 2px 7px;
-  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 12px;
   white-space: nowrap;
-  z-index: 2;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  z-index: 3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .msg-avatar-wrap {
@@ -811,9 +776,15 @@ input, textarea, select {
   flex-shrink: 0;
 }
 
+.msg-avatar-wrap.ring {
+  padding: 2.5px;
+  border-radius: 50%;
+  border: 2.5px solid #0084ff;
+}
+
 .msg-avatar-wrap.sm {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
 }
 
 .msg-avatar-wrap.xs {
@@ -834,8 +805,23 @@ input, textarea, select {
   color: #fff;
 }
 
-.msg-avatar-wrap.sm .msg-avatar { font-size: 13px; }
-.msg-avatar-wrap.xs .msg-avatar { font-size: 11px; }
+.msg-story-plus {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--msg-incoming);
+  color: var(--msg-text);
+  border: 2.5px solid var(--msg-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
 
 .msg-online-dot {
   position: absolute;
@@ -849,18 +835,18 @@ input, textarea, select {
 }
 
 .msg-avatar-wrap.sm .msg-online-dot {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-width: 2px;
 }
 
 .msg-story-name {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--msg-sub);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 62px;
+  max-width: 68px;
   text-align: center;
 }
 
@@ -868,7 +854,7 @@ input, textarea, select {
 .msg-chat-list {
   flex: 1;
   overflow-y: auto;
-  padding: 2px 8px 10px;
+  padding: 2px 6px 14px;
 }
 
 .msg-chat-row {
@@ -889,10 +875,17 @@ input, textarea, select {
   min-width: 0;
 }
 
+.msg-chat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
 .msg-chat-name {
   font-size: 16px;
-  font-weight: 400;
-  margin-bottom: 3px;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -902,12 +895,28 @@ input, textarea, select {
   font-weight: 700;
 }
 
+.msg-chat-time {
+  font-size: 12.5px;
+  color: var(--msg-sub);
+  flex-shrink: 0;
+}
+
+.msg-chat-row.unread .msg-chat-time {
+  color: var(--msg-text);
+  font-weight: 600;
+}
+
 .msg-chat-preview {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 13.5px;
+  gap: 5px;
+  font-size: 14px;
   color: var(--msg-sub);
+}
+
+.msg-chat-preview.missed {
+  color: #ff4d4f;
+  font-weight: 500;
 }
 
 .msg-chat-row.unread .msg-chat-preview {
@@ -929,32 +938,42 @@ input, textarea, select {
   flex-shrink: 0;
 }
 
-.msg-seen-mini {
-  width: 15px;
-  height: 15px;
+.msg-callback-circle {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  font-size: 8px;
-  font-weight: 700;
-  color: #fff;
+  background: var(--msg-input);
+  color: var(--msg-text);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
   flex-shrink: 0;
 }
 
-.msg-seen-mini img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* Floating Meta AI FAB */
+.msg-meta-fab {
+  position: absolute;
+  right: 16px;
+  bottom: 62px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--msg-border);
+  background: var(--msg-input);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  z-index: 15;
+  cursor: pointer;
 }
 
-/* Bottom Tab Bar */
+/* Bottom Tab Bar (Icon-only like modern Messenger) */
 .msg-tab-bar {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 7px 8px 5px;
+  padding: 10px 8px 8px;
   border-top: 1px solid var(--msg-border);
   background: var(--msg-bg);
 }
@@ -962,38 +981,30 @@ input, textarea, select {
 .msg-tab {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 3px;
-  font-size: 10.5px;
+  justify-content: center;
   color: var(--msg-sub);
   border: none;
   background: transparent;
   cursor: pointer;
-  min-width: 58px;
+  width: 56px;
+  height: 30px;
+  border-radius: 16px;
 }
 
 .msg-tab.active {
   color: #0084ff;
-  font-weight: 600;
+  background: rgba(0, 132, 255, 0.14);
 }
 
-.msg-tab-badge {
+.msg-tab-dot {
   position: absolute;
-  top: -3px;
-  right: 11px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 999px;
+  top: 2px;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background: #ff3b30;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid var(--msg-bg);
 }
 
 /* Thread View */
@@ -1017,7 +1028,7 @@ input, textarea, select {
   height: 32px;
   border: none;
   background: transparent;
-  color: var(--msg-accent, #0084ff);
+  color: var(--msg-accent, #6c72ff);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1025,7 +1036,7 @@ input, textarea, select {
 }
 
 .msg-thread-title {
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -1033,7 +1044,7 @@ input, textarea, select {
 }
 
 .msg-thread-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--msg-sub);
 }
 
@@ -1042,7 +1053,7 @@ input, textarea, select {
   align-items: center;
   gap: 16px;
   padding-right: 6px;
-  color: var(--msg-accent, #0084ff);
+  color: var(--msg-accent, #6c72ff);
 }
 
 .msg-messages {
@@ -1051,21 +1062,23 @@ input, textarea, select {
   padding: 12px 12px 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .msg-time-divider {
   text-align: center;
   font-size: 11px;
+  font-weight: 500;
   color: var(--msg-sub);
-  margin: 8px 0 4px;
+  margin: 10px 0 6px;
+  text-transform: uppercase;
 }
 
 .msg-row {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
-  max-width: 78%;
+  gap: 8px;
+  max-width: 80%;
 }
 
 .msg-row.outgoing {
@@ -1080,7 +1093,7 @@ input, textarea, select {
 .msg-bubble {
   padding: 9px 13px;
   border-radius: 18px;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.35;
   word-break: break-word;
 }
@@ -1106,7 +1119,7 @@ input, textarea, select {
 }
 
 .msg-img-bubble {
-  max-width: 215px;
+  max-width: 220px;
   border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
@@ -1119,22 +1132,30 @@ input, textarea, select {
   object-fit: cover;
 }
 
+/* Real Messenger Call Card with "Gọi lại" button */
 .msg-missed-card {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 12px;
   border-radius: 16px;
   background: var(--msg-incoming);
   color: var(--msg-text);
+  min-width: 215px;
+}
+
+.msg-missed-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .msg-missed-icon {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(255, 77, 79, 0.16);
-  color: #ff4d4f;
+  background: #ef4444;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1142,13 +1163,25 @@ input, textarea, select {
 }
 
 .msg-missed-title {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
 }
 
 .msg-missed-time {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--msg-sub);
+}
+
+.msg-missed-btn {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 8px;
+  background: var(--msg-card-btn);
+  color: var(--msg-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* Typing indicator */
@@ -1183,8 +1216,7 @@ input, textarea, select {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 10px;
-  border-top: 1px solid var(--msg-border);
+  padding: 8px 10px;
   background: var(--msg-bg);
 }
 
@@ -1201,40 +1233,48 @@ input, textarea, select {
   flex-shrink: 0;
 }
 
+.msg-composer-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: var(--msg-input);
+  border-radius: 999px;
+  padding: 0 10px 0 14px;
+}
+
 .msg-composer-input {
   flex: 1;
   border: none;
-  background: var(--msg-input);
+  background: transparent;
   color: var(--msg-text);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 14.5px;
+  padding: 8px 0;
+  font-size: 15px;
   outline: none;
 }
 
 </style>
   <style>
 /* css/zalo.css */
-/* Zalo Android UI Simulation */
+/* Zalo Android UI (Matched to real One UI 8.0 screenshots) */
 .zalo-app {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--zalo-bg, #12161c);
+  background: var(--zalo-bg, #141518);
   color: var(--zalo-text, #eef1f5);
 }
 
 [data-theme="dark"] .zalo-app {
-  --zalo-bg: #12161c;
-  --zalo-header-bg: #18202a;
+  --zalo-bg: #141518;
+  --zalo-header-bg: #1b1c20;
   --zalo-header-text: #ffffff;
-  --zalo-chat-bg: #0c1016;
-  --zalo-input: #222933;
+  --zalo-chat-bg: #121316;
+  --zalo-input: #22242a;
   --zalo-text: #eef1f5;
-  --zalo-sub: #8e9aa8;
-  --zalo-incoming: #1f2732;
-  --zalo-incoming-border: rgba(255, 255, 255, 0.06);
-  --zalo-border: rgba(255, 255, 255, 0.07);
+  --zalo-sub: #8e949e;
+  --zalo-incoming: #24262b;
+  --zalo-incoming-border: rgba(255, 255, 255, 0.05);
+  --zalo-border: rgba(255, 255, 255, 0.06);
 }
 
 [data-theme="light"] .zalo-app {
@@ -1252,33 +1292,30 @@ input, textarea, select {
 
 /* Chat Color Themes */
 .zalo-theme-default { --zalo-accent: #0068ff; --zalo-bubble-out: #d5f1ff; --zalo-bubble-out-text: #0f172a; }
-[data-theme="dark"] .zalo-theme-default { --zalo-bubble-out: #174b8c; --zalo-bubble-out-text: #f1f5f9; }
+[data-theme="dark"] .zalo-theme-default { --zalo-bubble-out: #2b3648; --zalo-bubble-out-text: #f1f5f9; }
 
-.zalo-theme-berry   { --zalo-accent: #8b5cf6; --zalo-bubble-out: #6d28d9; --zalo-bubble-out-text: #ffffff; }
-.zalo-theme-emerald { --zalo-accent: #059669; --zalo-bubble-out: #047857; --zalo-bubble-out-text: #ffffff; }
-.zalo-theme-sunset  { --zalo-accent: #ea580c; --zalo-bubble-out: #c2410c; --zalo-bubble-out-text: #ffffff; }
-.zalo-theme-ocean   { --zalo-accent: #0284c7; --zalo-bubble-out: #0369a1; --zalo-bubble-out-text: #ffffff; }
-.zalo-theme-rose    { --zalo-accent: #db2777; --zalo-bubble-out: #be185d; --zalo-bubble-out-text: #ffffff; }
+.zalo-theme-berry   { --zalo-accent: #8b5cf6; --zalo-bubble-out: #5b21b6; --zalo-bubble-out-text: #ffffff; }
+.zalo-theme-emerald { --zalo-accent: #059669; --zalo-bubble-out: #065f46; --zalo-bubble-out-text: #ffffff; }
+.zalo-theme-sunset  { --zalo-accent: #ea580c; --zalo-bubble-out: #9a3412; --zalo-bubble-out-text: #ffffff; }
+.zalo-theme-ocean   { --zalo-accent: #0284c7; --zalo-bubble-out: #2b3648; --zalo-bubble-out-text: #f1f5f9; }
+.zalo-theme-rose    { --zalo-accent: #db2777; --zalo-bubble-out: #9d174d; --zalo-bubble-out-text: #ffffff; }
 
-/* Zalo Header */
+/* Zalo Header (Clean borderless search like real Zalo) */
 .zalo-header {
   background: var(--zalo-header-bg);
   color: var(--zalo-header-text);
-  padding: 9px 14px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .zalo-search-box {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
-  padding: 7px 10px;
-  color: rgba(255, 255, 255, 0.9);
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .zalo-search-input {
@@ -1286,60 +1323,24 @@ input, textarea, select {
   border: none;
   background: transparent;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 15.5px;
   outline: none;
 }
 
 .zalo-search-input::placeholder {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .zalo-header-btn {
   border: none;
   background: transparent;
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.9);
   width: 30px;
   height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-}
-
-/* Filter Strip */
-.zalo-sub-tabs {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px 8px;
-  border-bottom: 1px solid var(--zalo-border);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--zalo-sub);
-}
-
-.zalo-sub-tab-group {
-  display: flex;
-  gap: 20px;
-}
-
-.zalo-sub-tab {
-  cursor: pointer;
-}
-
-.zalo-sub-tab.active {
-  color: var(--zalo-text);
-  position: relative;
-}
-
-.zalo-sub-tab.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -9px;
-  height: 2px;
-  background: #0068ff;
 }
 
 /* Chat List */
@@ -1351,7 +1352,7 @@ input, textarea, select {
 .zalo-chat-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
   padding: 11px 16px;
   border-bottom: 1px solid var(--zalo-border);
   cursor: pointer;
@@ -1363,18 +1364,14 @@ input, textarea, select {
 
 .zalo-avatar-wrap {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
 }
 
 .zalo-avatar-wrap.xs {
-  width: 34px;
-  height: 34px;
-}
-
-.zalo-avatar-wrap.xs .zalo-avatar {
-  font-size: 11px;
+  width: 30px;
+  height: 30px;
 }
 
 .zalo-avatar {
@@ -1388,6 +1385,10 @@ input, textarea, select {
   font-weight: 700;
   font-size: 18px;
   color: #fff;
+}
+
+.zalo-avatar-wrap.xs .zalo-avatar {
+  font-size: 11px;
 }
 
 .zalo-online-dot {
@@ -1415,7 +1416,7 @@ input, textarea, select {
 }
 
 .zalo-chat-name {
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -1423,13 +1424,18 @@ input, textarea, select {
 }
 
 .zalo-chat-row.unread .zalo-chat-name {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .zalo-chat-time {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--zalo-sub);
   flex-shrink: 0;
+}
+
+.zalo-chat-row.unread .zalo-chat-time {
+  color: var(--zalo-text);
+  font-weight: 600;
 }
 
 .zalo-chat-bottom {
@@ -1440,7 +1446,7 @@ input, textarea, select {
 }
 
 .zalo-chat-preview {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--zalo-sub);
   white-space: nowrap;
   overflow: hidden;
@@ -1449,30 +1455,23 @@ input, textarea, select {
 
 .zalo-chat-row.unread .zalo-chat-preview {
   color: var(--zalo-text);
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.zalo-badge {
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 999px;
+.zalo-unread-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
   background: #ef4444;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
 }
 
-/* Bottom Tab Bar */
+/* Bottom Tab Bar (Active tab has label, inactive tabs icon-only) */
 .zalo-tab-bar {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 7px 6px 5px;
+  padding: 8px 6px 6px;
   border-top: 1px solid var(--zalo-border);
   background: var(--zalo-bg);
 }
@@ -1482,32 +1481,33 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   font-size: 10.5px;
   color: var(--zalo-sub);
   border: none;
   background: transparent;
   cursor: pointer;
-  min-width: 56px;
+  min-width: 54px;
+  height: 36px;
 }
 
 .zalo-tab.active {
-  color: #0068ff;
+  color: #1d8cf8;
   font-weight: 600;
 }
 
-.zalo-tab-badge {
+.zalo-tab-n-badge {
   position: absolute;
-  top: -3px;
-  right: 11px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 999px;
+  top: 0;
+  right: 9px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
   background: #ef4444;
   color: #fff;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 9px;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1544,7 +1544,7 @@ input, textarea, select {
 }
 
 .zalo-thread-title {
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -1552,14 +1552,14 @@ input, textarea, select {
 }
 
 .zalo-thread-sub {
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .zalo-thread-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding-right: 4px;
 }
 
@@ -1570,7 +1570,17 @@ input, textarea, select {
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+}
+
+.zalo-date-pill {
+  align-self: center;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(128, 128, 128, 0.28);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin: 6px 0 4px;
 }
 
 .zalo-row {
@@ -1589,13 +1599,16 @@ input, textarea, select {
   align-self: flex-start;
 }
 
+.zalo-bubble-wrap {
+  position: relative;
+}
+
 .zalo-bubble {
   padding: 9px 12px 7px;
-  border-radius: 12px;
-  font-size: 14.5px;
+  border-radius: 14px;
+  font-size: 15px;
   line-height: 1.38;
   word-break: break-word;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .zalo-row.incoming .zalo-bubble {
@@ -1612,17 +1625,24 @@ input, textarea, select {
 .zalo-bubble-time {
   display: block;
   margin-top: 4px;
-  font-size: 10.5px;
-  opacity: 0.65;
+  font-size: 11px;
+  opacity: 0.6;
 }
 
-.zalo-status-pill {
-  align-self: flex-end;
-  font-size: 10.5px;
+.zalo-heart-react {
+  position: absolute;
+  right: 4px;
+  bottom: -10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--zalo-incoming);
+  border: 1px solid var(--zalo-border);
   color: var(--zalo-sub);
-  background: rgba(128, 128, 128, 0.16);
-  padding: 2px 8px;
-  border-radius: 999px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .zalo-img-bubble {
@@ -1688,7 +1708,7 @@ input, textarea, select {
   border: none;
   background: transparent;
   color: var(--zalo-text);
-  font-size: 14.5px;
+  font-size: 15px;
   outline: none;
   padding: 6px 4px;
 }
@@ -1700,7 +1720,7 @@ input, textarea, select {
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 4px 6px;
 }
 
 </style>
@@ -1870,15 +1890,12 @@ input, textarea, select {
         <svg class="sb-icon" viewBox="0 0 18 14" width="15" height="12" aria-hidden="true">
           <path d="M9 11.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm-3.5-2.6a5 5 0 0 1 7 0l-1.2 1.2a3.3 3.3 0 0 0-4.6 0L5.5 9.2zm-2.8-2.8a9 9 0 0 1 12.6 0l-1.2 1.2a7.3 7.3 0 0 0-10.2 0L2.7 6.4zM.5 3.8a12.3 12.3 0 0 1 17 0l-1.2 1.2a10.6 10.6 0 0 0-14.6 0L.5 3.8z" fill="currentColor"/>
         </svg>
-        <!-- Battery -->
-        <span id="sb-battery-pct" class="sb-battery-pct">78%</span>
-        <div class="sb-battery" aria-hidden="true">
-          <div class="sb-battery-body">
-            <div id="sb-battery-fill" class="sb-battery-fill" style="width: 78%;"></div>
-          </div>
-          <div class="sb-battery-tip"></div>
-          <svg id="sb-battery-bolt" class="sb-battery-bolt hidden" viewBox="0 0 10 14" width="8" height="11">
-            <path d="M5.5 0L1 7.5h3.5L3.5 14 9 6.5H5.5L5.5 0z" fill="#000"/>
+        <!-- One UI 8.0 Pill Battery -->
+        <div class="sb-battery-pill" aria-hidden="true">
+          <div id="sb-battery-fill" class="sb-battery-fill" style="width: 78%;"></div>
+          <span id="sb-battery-pct" class="sb-battery-pct">78</span>
+          <svg id="sb-battery-bolt" class="sb-battery-bolt hidden" viewBox="0 0 10 14" width="7" height="10">
+            <path d="M5.5 0L1 7.5h3.5L3.5 14 9 6.5H5.5L5.5 0z" fill="currentColor"/>
           </svg>
         </div>
       </div>
@@ -2699,7 +2716,7 @@ input, textarea, select {
     const pctEl = document.getElementById('sb-battery-pct');
     const fillEl = document.getElementById('sb-battery-fill');
     const boltEl = document.getElementById('sb-battery-bolt');
-    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (pctEl) pctEl.textContent = `${pct}`;
     if (fillEl) {
       fillEl.style.width = `${pct}%`;
       fillEl.style.background = pct <= 15 && !isCharging ? '#ff4d4f' : isCharging ? '#34d399' : 'currentColor';
@@ -3048,7 +3065,7 @@ input, textarea, select {
   <script>
 /* js/app-messenger.js */
 /**
- * Interactive Facebook Messenger Simulator (Vietnamese)
+ * Interactive Facebook Messenger Simulator (Matched to real One UI 8.0 screenshots)
  */
 (function (global) {
   const AVATAR_PALETTES = [
@@ -3057,8 +3074,7 @@ input, textarea, select {
     'linear-gradient(135deg, #11998e, #38ef7d)',
     'linear-gradient(135deg, #f953c6, #b91d73)',
     'linear-gradient(135deg, #fc4a1a, #f7b733)',
-    'linear-gradient(135deg, #396afc, #2948ff)',
-    'linear-gradient(135deg, #00b4db, #0083b0)'
+    'linear-gradient(135deg, #396afc, #2948ff)'
   ];
 
   let rootEl = null;
@@ -3083,59 +3099,53 @@ input, textarea, select {
     return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
   }
 
-  function avatarHtml(conv, sizeClass) {
+  function avatarHtml(conv, sizeClass, hasRing) {
     const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
     const bg = colorFor(conv.contactName);
     const img = conv.avatarDataUrl
       ? `<img class="msg-avatar" src="${esc(conv.avatarDataUrl)}" alt="">`
       : `<div class="msg-avatar" style="background:${bg};">${esc(initial)}</div>`;
-    const dot = conv.isOnline ? `<span class="msg-online-dot"></span>` : '';
-    return `<div class="msg-avatar-wrap ${sizeClass || ''}">${img}${dot}</div>`;
-  }
-
-  function seenMiniHtml(conv) {
-    const initial = (conv.contactName || '?').trim().charAt(0).toUpperCase();
-    const bg = colorFor(conv.contactName);
-    if (conv.avatarDataUrl) {
-      return `<span class="msg-seen-mini"><img src="${esc(conv.avatarDataUrl)}" alt=""></span>`;
-    }
-    return `<span class="msg-seen-mini" style="background:${bg};">${esc(initial)}</span>`;
+    const dot = conv.isOnline && !sizeClass ? `<span class="msg-online-dot"></span>` : '';
+    return `<div class="msg-avatar-wrap ${sizeClass || ''} ${hasRing ? 'ring' : ''}">${img}${dot}</div>`;
   }
 
   function lastPreview(conv) {
-    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '', isOutgoing: false };
+    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '', isMissed: false };
     const last = conv.visibleMessages[conv.visibleMessages.length - 1];
     let text = last.text || '';
-    if (last.type === 'image') text = last.direction === 'outgoing' ? 'Bạn đã gửi 1 ảnh' : 'Đã gửi 1 ảnh';
-    else if (last.type === 'missed_call') text = last.text || 'Cuộc gọi nhỡ';
+    const isMissed = last.type === 'missed_call';
+    if (last.type === 'image') text = last.direction === 'outgoing' ? 'Bạn đã gửi một ảnh.' : 'Đã gửi 1 ảnh.';
+    else if (isMissed) text = last.text || 'Cuộc gọi nhỡ';
     else if (last.direction === 'outgoing') text = `Bạn: ${text}`;
-    return { text, time: last.displayTime || '', isOutgoing: last.direction === 'outgoing' };
+    return { text, time: (last.displayTime || '').split(',')[0], isMissed };
   }
 
   function renderChatList() {
     const filtered = sessionConvs.filter((c) =>
       c.contactName.toLowerCase().includes(searchQuery.trim().toLowerCase())
     );
-    const totalUnread = sessionConvs.reduce((sum, c) => sum + (c.unreadCount > 0 ? 1 : 0), 0);
 
     const storiesHtml =
       `
       <div class="msg-story-item" data-lag-action="Đang tải ghi chú...">
-        <span class="msg-note-pill">Ghi chú...</span>
+        <span class="msg-note-pill">Đăng ghi chú...</span>
         <div class="msg-avatar-wrap">
-          <div class="msg-avatar" style="background:linear-gradient(135deg,#333842,#4e5666);">+</div>
+          <div class="msg-avatar" style="background:linear-gradient(135deg,#2a2f3a,#424a59);">Tôi</div>
+          <span class="msg-story-plus">+</span>
         </div>
-        <span class="msg-story-name">Ghi chú của bạn</span>
+        <span class="msg-story-name">Tạo tin</span>
       </div>` +
       sessionConvs
         .slice(0, 6)
-        .map(
-          (c) => `
-        <div class="msg-story-item" data-open-conv="${esc(c.id)}">
-          ${avatarHtml(c)}
-          <span class="msg-story-name">${esc(c.contactName)}</span>
-        </div>`
-        )
+        .map((c, idx) => {
+          const note = idx === 0 ? '<span class="msg-note-pill">Đang bận...</span>' : '';
+          return `
+          <div class="msg-story-item" data-open-conv="${esc(c.id)}">
+            ${note}
+            ${avatarHtml(c, '', idx === 1 || idx === 3)}
+            <span class="msg-story-name">${esc(c.contactName)}</span>
+          </div>`;
+        })
         .join('');
 
     const rowsHtml = filtered
@@ -3143,24 +3153,31 @@ input, textarea, select {
         const prev = lastPreview(c);
         const unreadClass = c.unreadCount > 0 ? 'unread' : '';
         const isTyping = typingConvIds.has(c.id);
-        const rightStatus =
-          c.unreadCount > 0
-            ? '<span class="msg-unread-dot"></span>'
-            : prev.isOutgoing
-            ? seenMiniHtml(c)
-            : '';
+        const previewHtml = isTyping
+          ? '<span>Đang soạn tin...</span>'
+          : prev.isMissed
+          ? `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19.59 7L12 14.59 6.41 9H11V7H3v8h2v-4.59l7 7 9-9L19.59 7z"/></svg><span class="msg-preview-text">${esc(prev.text)}</span>`
+          : `<span class="msg-preview-text">${esc(prev.text)}</span>`;
+
+        const rightAction = prev.isMissed
+          ? `<div class="msg-callback-circle" data-lag-action="Đang gọi lại..."><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg></div>`
+          : c.unreadCount > 0
+          ? '<span class="msg-unread-dot"></span>'
+          : '';
 
         return `
         <div class="msg-chat-row ${unreadClass}" data-open-conv="${esc(c.id)}">
           ${avatarHtml(c)}
           <div class="msg-chat-meta">
-            <div class="msg-chat-name">${esc(c.contactName)}</div>
-            <div class="msg-chat-preview">
-              <span class="msg-preview-text">${isTyping ? 'Đang soạn tin...' : esc(prev.text)}</span>
-              ${prev.time ? `<span>· ${esc(prev.time)}</span>` : ''}
+            <div class="msg-chat-top">
+              <span class="msg-chat-name">${esc(c.contactName)}</span>
+              <span class="msg-chat-time">${esc(prev.time)}</span>
+            </div>
+            <div class="msg-chat-preview ${prev.isMissed ? 'missed' : ''}">
+              ${previewHtml}
             </div>
           </div>
-          ${rightStatus}
+          ${rightAction}
         </div>`;
       })
       .join('');
@@ -3168,23 +3185,22 @@ input, textarea, select {
     rootEl.innerHTML = `
       <div class="msg-app">
         <div class="msg-header">
-          <div class="msg-header-left">
-            <button type="button" class="msg-menu-btn" aria-label="Menu" data-lag-action="Đang tải menu...">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-            </button>
-            <span class="msg-title">Đoạn chat</span>
-          </div>
+          <span class="msg-wordmark">messenger</span>
           <div class="msg-header-actions">
-            <button type="button" class="msg-icon-btn" id="msg-theme-toggle" title="Đổi chế độ Sáng/Tối">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <button type="button" class="msg-clean-btn" id="msg-theme-toggle" title="Đổi chế độ Sáng/Tối">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button type="button" class="msg-clean-btn" data-lag-action="Đang mở Facebook..." aria-label="Facebook">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z"/></svg>
             </button>
           </div>
         </div>
 
         <div class="msg-search-wrap">
           <div class="msg-search-box">
-            <span class="msg-meta-ai-ring" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
             <input id="msg-search-input" class="msg-search-input" type="search" placeholder="Hỏi Meta AI hoặc tìm kiếm" value="${esc(searchQuery)}">
+            <svg data-lag-action="Đang mở mã QR..." style="cursor:pointer;" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
           </div>
         </div>
 
@@ -3192,23 +3208,25 @@ input, textarea, select {
 
         <div class="msg-chat-list">${rowsHtml || '<div style="text-align:center;padding:24px;color:var(--msg-sub);font-size:13px;">Không tìm thấy cuộc trò chuyện</div>'}</div>
 
+        <button type="button" class="msg-meta-fab" data-lag-action="Đang kết nối Meta AI..." aria-label="Meta AI">
+          <svg viewBox="0 0 24 24" width="26" height="26"><defs><linearGradient id="mai" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0084ff"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><circle cx="12" cy="12" r="8.5" fill="none" stroke="url(#mai)" stroke-width="4" stroke-dasharray="10 4"/></svg>
+        </button>
+
         <div class="msg-tab-bar">
-          <button type="button" class="msg-tab active">
-            ${totalUnread > 0 ? `<span class="msg-tab-badge">${totalUnread}</span>` : ''}
+          <button type="button" class="msg-tab active" aria-label="Đoạn chat">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.04 2 11.02c0 2.84 1.46 5.37 3.74 7.03V22l3.43-1.88c.9.25 1.85.38 2.83.38 5.52 0 10-4.04 10-9.02S17.52 2 12 2z"/></svg>
-            <span>Đoạn chat</span>
           </button>
-          <button type="button" class="msg-tab" data-lag-action="Đang tải Tin...">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            <span>Tin</span>
+          <button type="button" class="msg-tab" data-lag-action="Đang đồng bộ danh bạ..." aria-label="Danh bạ">
+            <span class="msg-tab-dot"></span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
           </button>
-          <button type="button" class="msg-tab" data-lag-action="Đang đồng bộ danh bạ...">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>Danh bạ</span>
+          <button type="button" class="msg-tab" data-lag-action="Đang tải thông báo..." aria-label="Thông báo">
+            <span class="msg-tab-dot"></span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
           </button>
-          <button type="button" class="msg-tab" data-lag-action="Đang tải dữ liệu...">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            <span>Menu</span>
+          <button type="button" class="msg-tab" data-lag-action="Đang tải menu..." aria-label="Menu">
+            <span class="msg-tab-dot"></span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
           </button>
         </div>
       </div>
@@ -3228,7 +3246,8 @@ input, textarea, select {
     }
 
     rootEl.querySelectorAll('[data-open-conv]').forEach((el) => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('[data-lag-action]')) return;
         openConversation(el.getAttribute('data-open-conv'));
       });
     });
@@ -3267,14 +3286,17 @@ input, textarea, select {
             ${timeDiv}
             <div class="msg-row ${dirClass}">
               ${smallAvatar}
-              <div class="msg-missed-card" data-lag-action="Đang thực hiện cuộc gọi..." style="cursor:pointer;">
-                <div class="msg-missed-icon">
-                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
+              <div class="msg-missed-card">
+                <div class="msg-missed-top">
+                  <div class="msg-missed-icon">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
+                  </div>
+                  <div>
+                    <div class="msg-missed-title">Đã nhỡ cuộc gọi thoại</div>
+                    <div class="msg-missed-time">${esc(m.displayTime || '')}</div>
+                  </div>
                 </div>
-                <div>
-                  <div class="msg-missed-title">${esc(m.text || 'Cuộc gọi nhỡ')}</div>
-                  <div class="msg-missed-time">${esc(m.displayTime || '')} · Nhấn để gọi lại</div>
-                </div>
+                <button type="button" class="msg-missed-btn" data-lag-action="Đang thực hiện cuộc gọi...">Gọi lại</button>
               </div>
             </div>`;
         }
@@ -3334,14 +3356,23 @@ input, textarea, select {
 
         <form class="msg-composer" id="msg-composer-form">
           <button type="button" class="msg-composer-btn" aria-label="Thêm" data-lag-action="Đang tải tiện ích...">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+          </button>
+          <button type="button" class="msg-composer-btn" aria-label="Camera" data-lag-action="Đang mở máy ảnh...">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
           </button>
           <button type="button" class="msg-composer-btn" aria-label="Ảnh" data-lag-action="Đang tải thư viện ảnh...">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           </button>
-          <input id="msg-composer-input" class="msg-composer-input" type="text" placeholder="Nhắn tin" autocomplete="off">
+          <button type="button" class="msg-composer-btn" aria-label="Mic" data-lag-action="Đang kiểm tra micro...">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+          </button>
+          <div class="msg-composer-pill">
+            <input id="msg-composer-input" class="msg-composer-input" type="text" placeholder="Nhắn tin" autocomplete="off">
+            <span data-lag-action="Đang tải sticker..." style="cursor:pointer;color:var(--msg-accent,#0084ff);font-size:17px;">☺</span>
+          </div>
           <button type="submit" id="msg-send-btn" class="msg-composer-btn" aria-label="Gửi">
-            <span style="font-size:18px;">👍</span>
+            <span style="font-size:19px;">👍</span>
           </button>
         </form>
       </div>
@@ -3369,7 +3400,7 @@ input, textarea, select {
       const hasText = input.value.trim().length > 0;
       sendBtn.innerHTML = hasText
         ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>'
-        : '<span style="font-size:18px;">👍</span>';
+        : '<span style="font-size:19px;">👍</span>';
     });
 
     form.addEventListener('submit', (e) => {
@@ -3454,7 +3485,7 @@ input, textarea, select {
   <script>
 /* js/app-zalo.js */
 /**
- * Interactive Zalo Android Simulator (Vietnamese)
+ * Interactive Zalo Android Simulator (Matched to real One UI 8.0 screenshots)
  */
 (function (global) {
   const AVATAR_PALETTES = [
@@ -3463,8 +3494,7 @@ input, textarea, select {
     'linear-gradient(135deg, #e11d48, #fb7185)',
     'linear-gradient(135deg, #7c3aed, #a78bfa)',
     'linear-gradient(135deg, #ea580c, #fb923c)',
-    'linear-gradient(135deg, #0284c7, #38bdf8)',
-    'linear-gradient(135deg, #db2777, #f472b6)'
+    'linear-gradient(135deg, #0284c7, #38bdf8)'
   ];
 
   let rootEl = null;
@@ -3506,14 +3536,13 @@ input, textarea, select {
     if (last.type === 'image') text = last.direction === 'outgoing' ? 'Bạn: [Hình ảnh]' : '[Hình ảnh]';
     else if (last.type === 'missed_call') text = last.text || 'Cuộc gọi thoại nhỡ';
     else if (last.direction === 'outgoing') text = `Bạn: ${text}`;
-    return { text, time: last.displayTime || '' };
+    return { text, time: (last.displayTime || '').split(' ')[0] };
   }
 
   function renderChatList() {
     const filtered = sessionConvs.filter((c) =>
       c.contactName.toLowerCase().includes(searchQuery.trim().toLowerCase())
     );
-    const totalUnread = sessionConvs.reduce((sum, c) => sum + (Number(c.unreadCount) || 0), 0);
 
     const rowsHtml = filtered
       .map((c) => {
@@ -3530,7 +3559,7 @@ input, textarea, select {
             </div>
             <div class="zalo-chat-bottom">
               <span class="zalo-chat-preview">${isTyping ? 'Đang soạn tin...' : esc(prev.text)}</span>
-              ${c.unreadCount > 0 ? `<span class="zalo-badge">${c.unreadCount}</span>` : ''}
+              ${c.unreadCount > 0 ? '<span class="zalo-unread-dot"></span>' : ''}
             </div>
           </div>
         </div>`;
@@ -3541,48 +3570,36 @@ input, textarea, select {
       <div class="zalo-app">
         <div class="zalo-header">
           <div class="zalo-search-box">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
             <input id="zalo-search-input" class="zalo-search-input" type="search" placeholder="Tìm kiếm" value="${esc(searchQuery)}">
           </div>
           <button type="button" class="zalo-header-btn" aria-label="Quét QR" data-lag-action="Đang mở máy quét QR...">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4h-4z"/></svg>
           </button>
           <button type="button" class="zalo-header-btn" id="zalo-theme-toggle" title="Đổi Sáng/Tối">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
-        </div>
-
-        <div class="zalo-sub-tabs">
-          <div class="zalo-sub-tab-group">
-            <span class="zalo-sub-tab active">Ưu tiên</span>
-            <span class="zalo-sub-tab" data-lag-action="Đang tải hộp thư khác...">Khác</span>
-          </div>
-          <svg data-lag-action="Đang tải bộ lọc..." style="cursor:pointer;" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
         </div>
 
         <div class="zalo-chat-list">${rowsHtml || '<div style="text-align:center;padding:24px;color:var(--zalo-sub);font-size:13px;">Không có kết quả</div>'}</div>
 
         <div class="zalo-tab-bar">
           <button type="button" class="zalo-tab active">
-            ${totalUnread > 0 ? `<span class="zalo-tab-badge">${totalUnread > 9 ? '9+' : totalUnread}</span>` : ''}
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2C6.48 2 2 5.92 2 10.75c0 2.75 1.45 5.2 3.74 6.81L4.5 21.5l4.15-2.06c1.05.3 2.18.46 3.35.46 5.52 0 10-3.92 10-8.75S17.52 2 12 2z"/></svg>
             <span>Tin nhắn</span>
           </button>
-          <button type="button" class="zalo-tab" data-lag-action="Đang đồng bộ danh bạ...">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-            <span>Danh bạ</span>
+          <button type="button" class="zalo-tab" data-lag-action="Đang đồng bộ danh bạ..." aria-label="Danh bạ">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16.5c0-1.8 1.8-3 4-3s4 1.2 4 3"/></svg>
           </button>
-          <button type="button" class="zalo-tab" data-lag-action="Đang tải Khám phá...">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            <span>Khám phá</span>
+          <button type="button" class="zalo-tab" data-lag-action="Đang tải Khám phá..." aria-label="Khám phá">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="14" width="5.5" height="5.5" rx="1" transform="rotate(45 16.75 16.75)"/></svg>
           </button>
-          <button type="button" class="zalo-tab" data-lag-action="Đang tải Nhật ký...">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-            <span>Nhật ký</span>
+          <button type="button" class="zalo-tab" data-lag-action="Đang tải Nhật ký..." aria-label="Nhật ký">
+            <span class="zalo-tab-n-badge">N</span>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="14" height="16" rx="2"/><line x1="7" y1="9" x2="13" y2="9"/><line x1="7" y1="13" x2="11" y2="13"/><circle cx="17.5" cy="17.5" r="3.5" fill="var(--zalo-bg)"/></svg>
           </button>
-          <button type="button" class="zalo-tab" data-lag-action="Đang tải thông tin cá nhân...">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-            <span>Cá nhân</span>
+          <button type="button" class="zalo-tab" data-lag-action="Đang tải thông tin cá nhân..." aria-label="Cá nhân">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
           </button>
         </div>
       </div>
@@ -3626,15 +3643,26 @@ input, textarea, select {
         const dirClass = m.direction === 'outgoing' ? 'outgoing' : 'incoming';
         const prev = idx > 0 ? conv.visibleMessages[idx - 1] : null;
         const isFirstInGroup = !prev || prev.direction !== m.direction;
+        const next = idx < conv.visibleMessages.length - 1 ? conv.visibleMessages[idx + 1] : null;
+        const isLastInGroup = !next || next.direction !== m.direction;
+
+        const prevDay = prev && prev.displayTime ? prev.displayTime.split(' ')[0] : '';
+        const curDay = m.displayTime ? m.displayTime.split(' ')[0] : '';
+        const datePill =
+          idx === 0 || (curDay && prevDay && curDay !== prevDay && /^(T[2-7]|Hôm)/.test(curDay))
+            ? `<div class="zalo-date-pill">${esc(m.displayTime)}</div>`
+            : '';
+
         const smallAvatar =
           m.direction === 'incoming'
             ? isFirstInGroup
               ? avatarHtml(conv, 'xs')
-              : '<div style="width:34px;flex-shrink:0;"></div>'
+              : '<div style="width:30px;flex-shrink:0;"></div>'
             : '';
 
         if (m.type === 'missed_call') {
           return `
+            ${datePill}
             <div class="zalo-row ${dirClass}">
               ${smallAvatar}
               <div class="zalo-missed-card" data-lag-action="Đang thực hiện cuộc gọi..." style="cursor:pointer;">
@@ -3651,6 +3679,7 @@ input, textarea, select {
 
         if (m.type === 'image' && m.imageDataUrl) {
           return `
+            ${datePill}
             <div class="zalo-row ${dirClass}">
               ${smallAvatar}
               <div class="zalo-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
@@ -3659,22 +3688,24 @@ input, textarea, select {
             </div>`;
         }
 
+        const timeOnly = (m.displayTime || '').split(' ').pop();
         return `
-          <div class="zalo-row ${dirClass}">
+          ${datePill}
+          <div class="zalo-row ${dirClass}" style="margin-bottom:${isLastInGroup ? '8px' : '2px'};">
             ${smallAvatar}
-            <div class="zalo-bubble">
-              ${esc(m.text)}
-              ${m.displayTime ? `<span class="zalo-bubble-time">${esc(m.displayTime)}</span>` : ''}
+            <div class="zalo-bubble-wrap">
+              <div class="zalo-bubble">
+                ${esc(m.text)}
+                ${isLastInGroup && timeOnly ? `<span class="zalo-bubble-time">${esc(timeOnly)}</span>` : ''}
+              </div>
+              ${isLastInGroup ? '<span class="zalo-heart-react">♡</span>' : ''}
             </div>
           </div>`;
       })
       .join('');
 
-    const lastMsg = conv.visibleMessages[conv.visibleMessages.length - 1];
-    const statusPill = lastMsg && lastMsg.direction === 'outgoing' ? '<div class="zalo-status-pill">✓ Đã xem</div>' : '';
-
     const typingHtml = isTyping
-      ? `<div class="zalo-row incoming"><div class="zalo-bubble" style="font-style:italic;color:var(--zalo-sub);">Đang soạn tin...</div></div>`
+      ? `<div class="zalo-row incoming">${avatarHtml(conv, 'xs')}<div class="zalo-bubble" style="font-style:italic;color:var(--zalo-sub);">Đang soạn tin...</div></div>`
       : '';
 
     rootEl.innerHTML = `
@@ -3698,19 +3729,21 @@ input, textarea, select {
 
         <div class="zalo-messages" id="zalo-messages-scroll">
           ${bubblesHtml}
-          ${statusPill}
           ${typingHtml}
         </div>
 
         <form class="zalo-composer" id="zalo-composer-form">
-          <button type="button" class="zalo-composer-icon" aria-label="Emoji" data-lag-action="Đang tải bộ biểu cảm...">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/></svg>
+          <button type="button" class="zalo-composer-icon" aria-label="Sticker" data-lag-action="Đang tải bộ nhãn dán...">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/></svg>
           </button>
           <input id="zalo-composer-input" class="zalo-composer-input" type="text" placeholder="Tin nhắn" autocomplete="off">
-          <button type="button" class="zalo-composer-icon" aria-label="Ảnh" data-lag-action="Đang tải thư viện ảnh...">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <button type="button" class="zalo-composer-icon" aria-label="Thêm" data-lag-action="Đang tải tiện ích...">•••</button>
+          <button type="button" class="zalo-composer-icon" aria-label="Micro" data-lag-action="Đang kiểm tra micro...">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
           </button>
-          <button type="submit" id="zalo-send-btn" class="zalo-send-btn">👍</button>
+          <button type="submit" id="zalo-send-btn" class="zalo-send-btn" aria-label="Ảnh / Gửi">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="#f59e0b"/><path d="M21 15l-5-5L5 21"/></svg>
+          </button>
         </form>
       </div>
     `;
@@ -3734,17 +3767,25 @@ input, textarea, select {
     const sendBtn = document.getElementById('zalo-send-btn');
 
     input.addEventListener('input', () => {
-      sendBtn.textContent = input.value.trim().length > 0 ? 'GỬI' : '👍';
+      if (input.value.trim().length > 0) {
+        sendBtn.textContent = 'GỬI';
+      } else {
+        sendBtn.innerHTML = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="#f59e0b"/><path d="M21 15l-5-5L5 21"/></svg>';
+      }
     });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = (input.value || '').trim();
+      if (!text) {
+        global.SMMain.simulateNetworkLag('Đang tải thư viện ảnh...');
+        return;
+      }
       conv.visibleMessages.push({
         id: 'live-' + Date.now(),
         type: 'text',
         direction: 'outgoing',
-        text: text || '👍',
+        text,
         imageDataUrl: '',
         displayTime: global.SMTelemetry.getNowHHMM()
       });
