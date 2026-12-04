@@ -404,24 +404,49 @@
 
 .zalo-missed-card {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 13px;
-  border-radius: 12px;
+  flex-direction: column;
+  min-width: 210px;
+  border-radius: 14px;
   background: var(--zalo-incoming);
   border: 1px solid var(--zalo-incoming-border);
   color: var(--zalo-text);
+  overflow: hidden;
+}
+
+.zalo-missed-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
 }
 
 .zalo-missed-icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: rgba(239, 68, 68, 0.15);
+  background: rgba(239, 68, 68, 0.16);
   color: #ef4444;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.zalo-missed-footer {
+  border-top: 1px solid var(--zalo-border);
+  padding: 8px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d8cf8;
+  cursor: pointer;
+}
+
+.zalo-chat-preview.missed {
+  color: #f87171;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* Composer */

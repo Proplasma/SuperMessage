@@ -107,6 +107,8 @@
     });
 
     document.getElementById('setup-new-btn').addEventListener('click', () => {
+      const filler = global.SMDefaults.generateFillerHistory(6);
+      const bgConvs = global.SMDefaults.generateBackgroundConversations('messenger', 8);
       editingScenario = {
         id: 'sc-' + Date.now(),
         name: 'Kịch bản mới',
@@ -116,13 +118,13 @@
         conversations: [
           {
             id: 'conv-' + Date.now(),
-            contactName: 'Người gửi',
+            contactName: 'Người gửi chính',
             avatarDataUrl: '',
             isOnline: true,
             statusText: 'Đang hoạt động',
             unreadCount: 1,
             chatColorTheme: 'default',
-            messages: [
+            messages: filler.concat([
               {
                 id: 'msg-' + Date.now(),
                 type: 'text',
@@ -132,9 +134,9 @@
                 displayTime: 'auto',
                 delaySeconds: 3
               }
-            ]
+            ])
           }
-        ]
+        ].concat(bgConvs)
       };
       renderEditor();
     });
@@ -241,7 +243,10 @@
 
         <div class="setup-row" style="margin-top:4px;">
           <span class="setup-label">Tin nhắn / Cuộc gọi nhỡ</span>
-          <button type="button" class="setup-btn secondary sm" data-add-msg="${ci}">+ Thêm tin</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="setup-btn secondary sm" data-gen-history="${ci}">+ Gen lịch sử cũ</button>
+            <button type="button" class="setup-btn secondary sm" data-add-msg="${ci}">+ Thêm tin</button>
+          </div>
         </div>
 
         ${(c.messages || [])
@@ -320,7 +325,10 @@
 
         ${convsHtml}
 
-        <button type="button" class="setup-btn secondary" id="ed-add-conv">+ Thêm cuộc trò chuyện</button>
+        <div class="setup-row">
+          <button type="button" class="setup-btn secondary" id="ed-add-conv" style="flex:1;">+ Thêm chat chính</button>
+          <button type="button" class="setup-btn secondary" id="ed-gen-bg" style="flex:1;">+ Gen 5 chat nền</button>
+        </div>
       </div>
     `;
 
@@ -377,6 +385,16 @@
       });
     });
 
+    rootEl.querySelectorAll('[data-gen-history]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ci = Number(btn.getAttribute('data-gen-history'));
+        const extra = global.SMDefaults.generateFillerHistory(6);
+        sc.conversations[ci].messages = extra.concat(sc.conversations[ci].messages || []);
+        renderEditor();
+        global.SMMain.showToast('Đã tự tạo thêm 6 tin nhắn cũ');
+      });
+    });
+
     rootEl.querySelectorAll('[data-add-msg]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const ci = Number(btn.getAttribute('data-add-msg'));
@@ -402,7 +420,7 @@
     });
 
     document.getElementById('ed-add-conv').addEventListener('click', () => {
-      sc.conversations.push({
+      sc.conversations.unshift({
         id: 'conv-' + Date.now(),
         contactName: 'Liên hệ mới',
         avatarDataUrl: '',
@@ -413,6 +431,13 @@
         messages: []
       });
       renderEditor();
+    });
+
+    document.getElementById('ed-gen-bg').addEventListener('click', () => {
+      const extra = global.SMDefaults.generateBackgroundConversations(sc.app, 5);
+      sc.conversations = sc.conversations.concat(extra);
+      renderEditor();
+      global.SMMain.showToast('Đã tự tạo thêm 5 cuộc trò chuyện nền');
     });
 
     document.getElementById('ed-save').addEventListener('click', async () => {

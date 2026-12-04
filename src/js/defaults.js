@@ -1,6 +1,6 @@
 /**
  * Pre-loaded Vietnamese Demo Scenarios (1111 Messenger, 2222 Zalo)
- * v1.0.7: Deep multi-day chat histories across EVERY conversation; family group uses Mẹ + relatives only.
+ * v1.0.9: 14+ contacts per app + random background chat & history generators for Setup Menu.
  */
 (function (global) {
   function svgUri(svg) {
@@ -35,11 +35,47 @@
     donghuong: makeBadge('#6d28d9', '#a855f7', 'ĐH'),
     shop: makeBadge('#111827', '#374151', '247'),
     zalopay: makeBadge('#0068ff', '#00b4ff', 'ZPay'),
-    vtp: makeBadge('#dc2626', '#ef4444', 'VTP')
+    vtp: makeBadge('#dc2626', '#ef4444', 'VTP'),
+    zaloOa: makeBadge('#0068ff', '#0091ff', 'Zalo'),
+    shopee: makeBadge('#ea580c', '#f97316', 'Shop')
   };
 
   function msg(id, dir, text, time, delay = 0, type = 'text') {
     return { id, type, direction: dir, text, imageDataUrl: '', displayTime: time, delaySeconds: delay };
+  }
+
+  const RANDOM_FILLER_PAIRS = [
+    ['Ê mai rảnh không?', 'Chắc chiều mai mới rảnh ông ơi, sáng bận họp rồi'],
+    ['Gửi lại giúp mình file hôm qua với nha', 'Ok đợi xíu mình gửi qua liền'],
+    ['Cuối tuần này có kèo gì không?', 'Chưa biết nữa, chắc ở nhà nghỉ ngơi thôi'],
+    ['Nay thời tiết lạnh quá ha', 'Ừ gió mùa về rồi, đi đường nhớ mặc ấm'],
+    ['Ăn cơm chưa bạn ơi?', 'Mới ăn xong nè, nay ăn ngoài quán'],
+    ['Check tin nhắn giúp mình chút nhé', 'Ok mình vừa xem rồi nha'],
+    ['Đang làm gì đó?', 'Đang ngồi xử lý nốt ít việc'],
+    ['Cảm ơn nhiều nha!', 'Không có gì đâu nè 😄']
+  ];
+
+  function generateFillerHistory(count = 6) {
+    const times = ['T2', 'T3', 'T4', 'Hôm qua', '10:15', '15:40'];
+    const out = [];
+    const pairsNeeded = Math.max(2, Math.ceil(count / 2));
+    const shuffled = RANDOM_FILLER_PAIRS.slice().sort(() => Math.random() - 0.5).slice(0, pairsNeeded);
+    shuffled.forEach((pair, idx) => {
+      const t = times[idx % times.length];
+      out.push(msg('rf-' + Date.now() + '-' + idx + 'a', 'incoming', pair[0], t));
+      out.push(msg('rf-' + Date.now() + '-' + idx + 'b', 'outgoing', pair[1], t));
+    });
+    return out;
+  }
+
+  function generateBackgroundConversations(app, count = 8) {
+    const demos = createDemoScenarios();
+    const source = app === 'zalo' ? demos[1].conversations.slice(1) : demos[0].conversations.slice(1);
+    const cloned = JSON.parse(JSON.stringify(source));
+    return cloned.sort(() => Math.random() - 0.5).slice(0, count).map((c, i) => {
+      c.id = 'bg-' + Date.now() + '-' + i;
+      return c;
+    });
   }
 
   function createDemoScenarios() {
@@ -51,7 +87,7 @@
         pin: '1111',
         app: 'messenger',
         themeMode: 'system',
-        demoRevision: 7,
+        demoRevision: 9,
         createdAt: now,
         updatedAt: now,
         conversations: [
@@ -235,6 +271,73 @@
               msg('mba4', 'incoming', 'Sáng mai cf không ông ơi?', 'T4'),
               msg('mba5', 'outgoing', 'Ok tầm 8h30 quán cũ nhé', 'T4')
             ]
+          },
+          {
+            id: 'conv-huy-msg',
+            contactName: 'Ngọc Huy',
+            avatarDataUrl: AVATARS.tuan,
+            isOnline: false,
+            statusText: 'Hoạt động 4 giờ trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              msg('mh1', 'incoming', 'Lô', 'T.6'),
+              msg('mh2', 'incoming', 'Bn m xuống chx', 'T.6'),
+              msg('mh3', 'outgoing', 'Chưa', 'T.6'),
+              msg('mh4', 'incoming', 'Ok t rửa bát', 'T.6')
+            ]
+          },
+          {
+            id: 'conv-dung-msg',
+            contactName: 'Bùi Tiến Dũng',
+            avatarDataUrl: AVATARS.nam,
+            isOnline: false,
+            statusText: 'Hoạt động 1 ngày trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              msg('mdu1', 'incoming', 'Hôm trước quên gửi lại ông cái sạc dự phòng', 'T.6'),
+              msg('mdu2', 'outgoing', 'Tịch thu luôn nhé 🙂', 'T.6')
+            ]
+          },
+          {
+            id: 'conv-thang-msg',
+            contactName: 'Nguyễn Đức Thắng',
+            avatarDataUrl: AVATARS.bao,
+            isOnline: false,
+            statusText: 'Hoạt động 6 giờ trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              msg('mth1', 'incoming', 'Mới đặt hàng trên Shopee rồi đó', 'T.6'),
+              msg('mth2', 'outgoing', 'Ship xong chưa 🙂', 'T.6')
+            ]
+          },
+          {
+            id: 'conv-ly-msg',
+            contactName: 'Ly Nguyen',
+            avatarDataUrl: AVATARS.vy,
+            isOnline: false,
+            statusText: 'Hoạt động 3 giờ trước',
+            unreadCount: 0,
+            chatColorTheme: 'rose',
+            messages: [
+              msg('mly1', 'incoming', 'Anh ơi gửi giúp em lại file hợp đồng mẫu nhé', 'T.5'),
+              msg('mly2', 'outgoing', 'Ok ạ, để anh gửi qua zalo cho tiện', 'T.5')
+            ]
+          },
+          {
+            id: 'conv-tien-msg',
+            contactName: 'Nguyễn Xuân Tiến',
+            avatarDataUrl: AVATARS.duc,
+            isOnline: false,
+            statusText: 'Hoạt động 1 ngày trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              msg('mti1', 'incoming', 'Tối qua đi ăn lẩu vui phết ông nhỉ', 'T.5'),
+              msg('mti2', 'outgoing', 'Công nhận, lần sau làm kèo nữa', 'T.5')
+            ]
           }
         ]
       },
@@ -244,7 +347,7 @@
         pin: '2222',
         app: 'zalo',
         themeMode: 'system',
-        demoRevision: 7,
+        demoRevision: 9,
         createdAt: now,
         updatedAt: now,
         conversations: [
@@ -391,6 +494,69 @@
               msg('zv0', 'incoming', 'Đơn hàng VTP982341 đã được tiếp nhận tại bưu cục.', 'T3'),
               msg('zv1', 'incoming', 'Bưu gửi VTP982341 đang trên đường giao đến bạn.', 'T4')
             ]
+          },
+          {
+            id: 'conv-zalo-oa',
+            contactName: 'Zalo',
+            avatarDataUrl: AVATARS.zaloOa,
+            isOnline: true,
+            statusText: 'Tài khoản chính thức',
+            unreadCount: 1,
+            chatColorTheme: 'default',
+            messages: [
+              msg('zoa1', 'incoming', '✨ Nâng cao an toàn với Zalo: Bật xác thực 2 lớp để bảo vệ tài khoản.', 'CN')
+            ]
+          },
+          {
+            id: 'conv-shopee-zalo',
+            contactName: 'Business Box',
+            avatarDataUrl: AVATARS.shopee,
+            isOnline: true,
+            statusText: 'Thông báo đơn hàng',
+            unreadCount: 1,
+            chatColorTheme: 'default',
+            messages: [
+              msg('zsh1', 'incoming', 'Shopee Việt Nam: Đơn hàng của bạn đang được giao trong hôm nay.', 'Hôm qua')
+            ]
+          },
+          {
+            id: 'conv-tam-zalo',
+            contactName: 'Đức Tâm',
+            avatarDataUrl: AVATARS.bao,
+            isOnline: false,
+            statusText: 'Truy cập 5 giờ trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              msg('zta1', 'outgoing', 'Để em 1tr4 bác ơi, được mai em qua lấy', 'T4'),
+              msg('zta2', 'incoming', 'Chuẩn 2 tr mình mới bán nhé bạn', 'T4')
+            ]
+          },
+          {
+            id: 'conv-tuananh-zalo',
+            contactName: 'Tuấn Anh',
+            avatarDataUrl: AVATARS.tuan,
+            isOnline: false,
+            statusText: 'Truy cập hôm qua',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              msg('ztu1', 'incoming', 'Chiều nay rảnh không qua văn phòng anh lấy đồ nhé', 'T2'),
+              msg('ztu2', 'outgoing', 'Dạ tầm 4h em qua ạ', 'T2')
+            ]
+          },
+          {
+            id: 'conv-anhtuan-zalo',
+            contactName: 'Anh Tuấn',
+            avatarDataUrl: AVATARS.nam,
+            isOnline: false,
+            statusText: 'Truy cập 2 ngày trước',
+            unreadCount: 0,
+            chatColorTheme: 'default',
+            messages: [
+              msg('zat1', 'outgoing', 'Em gửi anh tài liệu rồi nhé', '23/11'),
+              msg('zat2', 'incoming', 'E nhận r thank bác', '23/11')
+            ]
           }
         ]
       }
@@ -410,11 +576,11 @@
       return;
     }
 
-    // Upgrade built-in demos to v1.0.7 without touching user-created scenarios
+    // Upgrade built-in demos to v1.0.9 without touching user-created scenarios
     const demos = createDemoScenarios();
     for (const demo of demos) {
       const match = existing.find((s) => s.id === demo.id);
-      if (match && (!match.demoRevision || match.demoRevision < 7)) {
+      if (match && (!match.demoRevision || match.demoRevision < 9)) {
         await global.SMStorage.saveScenario(demo);
       }
     }
@@ -422,6 +588,8 @@
 
   global.SMDefaults = {
     createDemoScenarios,
-    ensureSeeded
+    ensureSeeded,
+    generateBackgroundConversations,
+    generateFillerHistory
   };
 })(window);

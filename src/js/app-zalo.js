@@ -44,13 +44,14 @@
   }
 
   function lastPreview(conv) {
-    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '' };
+    if (!conv.visibleMessages.length) return { text: 'Chưa có tin nhắn', time: '', isMissed: false };
     const last = conv.visibleMessages[conv.visibleMessages.length - 1];
     let text = last.text || '';
+    const isMissed = last.type === 'missed_call';
     if (last.type === 'image') text = last.direction === 'outgoing' ? 'Bạn: [Hình ảnh]' : '[Hình ảnh]';
-    else if (last.type === 'missed_call') text = last.text || 'Cuộc gọi thoại nhỡ';
+    else if (isMissed) text = last.text || 'Cuộc gọi thoại nhỡ';
     else if (last.direction === 'outgoing') text = `Bạn: ${text}`;
-    return { text, time: (last.displayTime || '').split(' ')[0] };
+    return { text, time: (last.displayTime || '').split(' ')[0], isMissed };
   }
 
   function renderChatList() {
@@ -72,7 +73,7 @@
               <span class="zalo-chat-time">${esc(prev.time)}</span>
             </div>
             <div class="zalo-chat-bottom">
-              <span class="zalo-chat-preview">${isTyping ? 'Đang soạn tin...' : esc(prev.text)}</span>
+              <span class="zalo-chat-preview ${prev.isMissed ? 'missed' : ''}">${isTyping ? 'Đang soạn tin...' : prev.isMissed ? `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/></svg> ${esc(prev.text)}` : esc(prev.text)}</span>
               ${c.unreadCount > 0 ? '<span class="zalo-unread-dot"></span>' : ''}
             </div>
           </div>
@@ -179,14 +180,17 @@
             ${datePill}
             <div class="zalo-row ${dirClass}">
               ${smallAvatar}
-              <div class="zalo-missed-card" data-lag-action="Đang thực hiện cuộc gọi..." style="cursor:pointer;">
-                <div class="zalo-missed-icon">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
+              <div class="zalo-missed-card" data-lag-action="Đang thực hiện cuộc gọi...">
+                <div class="zalo-missed-top">
+                  <div class="zalo-missed-icon">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:14px;font-weight:600;">${esc(m.text || 'Cuộc gọi thoại nhỡ')}</div>
+                    <div style="font-size:11.5px;color:var(--zalo-sub);">${esc(m.displayTime || '')}</div>
+                  </div>
                 </div>
-                <div>
-                  <div style="font-size:13.5px;font-weight:600;">${esc(m.text || 'Cuộc gọi thoại nhỡ')}</div>
-                  <div style="font-size:11px;color:var(--zalo-sub);">${esc(m.displayTime || '')} · Chạm để gọi lại</div>
-                </div>
+                <div class="zalo-missed-footer">Gọi lại</div>
               </div>
             </div>`;
         }

@@ -11,6 +11,9 @@ Tài liệu này lưu trữ các tính năng dự kiến cho các phiên bản t
   - Giả lập bong bóng tin nhắn thoại với sóng âm, thời lượng và nút phát âm thanh (từ file ghi âm hoặc audio mẫu).
 - **Màn hình cuộc gọi đến / gọi đi thật (Live Incoming Call Screen):**
   - Tự động bật màn hình cuộc gọi đến toàn màn hình (Messenger Call / Zalo Call / Cuộc gọi thường One UI 8.0) kèm nhạc chuông và rung sau X giây, có thể bấm "Nghe" hoặc "Từ chối".
+- **Hẹn giờ / Set time cụ thể cho tin nhắn & cuộc gọi giả:**
+  - Cho phép đặt mốc giờ thực tế (VD: `21:45`) hoặc đếm ngược để tin nhắn tự động nổ đến đúng thời điểm.
+  - Hẹn giờ đổ chuông **cuộc gọi giả** tự động bật lên màn hình vào đúng giờ đã thiết lập.
 
 ## v2.1+ — Mở rộng nền tảng & Tuỳ biến
 
