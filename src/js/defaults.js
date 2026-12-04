@@ -1,6 +1,6 @@
 /**
  * Pre-loaded Vietnamese Demo Scenarios (1111 Messenger, 2222 Zalo)
- * v1.0.6: Natural smartphone-style lifestyle avatars + deep multi-day chat histories across all threads.
+ * v1.0.7: Deep multi-day chat histories across EVERY conversation; family group uses Mẹ + relatives only.
  */
 (function (global) {
   function svgUri(svg) {
@@ -51,7 +51,7 @@
         pin: '1111',
         app: 'messenger',
         themeMode: 'system',
-        demoRevision: 6,
+        demoRevision: 7,
         createdAt: now,
         updatedAt: now,
         conversations: [
@@ -64,23 +64,28 @@
             unreadCount: 1,
             chatColorTheme: 'berry',
             messages: [
-              msg('mv1', 'incoming', 'Chồng ơi tối nay về nhớ ghé hàng thuốc đầu ngõ mua thêm hộp vitamin C cho con nha', 'T4, 18:10'),
-              msg('mv2', 'outgoing', 'Ok vợ, lát 6h30 anh tan làm rồi ghé qua mua luôn', 'T4, 18:14'),
-              msg('mv3', 'incoming', 'Với mua thêm 1 bó rau cải ngọt nữa nha anh, tủ lạnh hết rau rồi', 'T4, 18:15'),
-              msg('mv4', 'outgoing', 'Nhận lệnh! Có cần mua thêm trái cây không?', 'T4, 18:17'),
-              msg('mv5', 'incoming', 'Mua giùm em 1kg cam sành đi anh, nay Bông đòi uống nước cam', 'T4, 18:19'),
-              msg('mv6', 'incoming', 'Chồng ơi mai nhớ ghé siêu thị mua sữa cho Bông nha, sắp hết rồi', 'Hôm qua, 20:14'),
-              msg('mv7', 'outgoing', 'Ok vợ yêu, mai đi làm về anh ghé mua liền', 'Hôm qua, 20:16'),
-              msg('mv8', 'incoming', 'Nhớ lấy loại ít đường nha anh, hôm trước anh lấy nhầm loại có đường đó', 'Hôm qua, 20:18'),
-              msg('mv9', 'outgoing', 'Haha nhớ rồi mà, yên tâm đi', 'Hôm qua, 20:20'),
-              msg('mv10', 'incoming', 'Anh tới công ty chưa? Sáng nay trời mát quá ha', '08:15'),
-              msg('mv11', 'outgoing', 'Anh tới rồi, nay hơi kẹt xe xíu. Ở nhà hai mẹ con ăn sáng chưa?', '08:22'),
-              msg('mv12', 'incoming', 'Ăn rồi anh, chiều tối có về ăn cơm không để em nấu?', '17:05'),
-              msg('mv13', 'outgoing', 'Tối anh tiếp khách với mấy anh em bên dự án xíu, chắc tầm 9h anh về', '17:10'),
-              msg('mv14', 'incoming', 'Anh ơi mấy giờ về thế? Con đang sốt nhẹ quấy quá nè', '21:15'),
-              msg('mv15', 'outgoing', 'Anh sắp xong rồi, lát anh chạy về liền nha', '21:18'),
-              msg('mv16', 'missed_call', 'Cuộc gọi nhỡ', '21:25', 0, 'missed_call'),
-              msg('mv17', 'incoming', 'Về ngay đi anh ơi!! Em không tìm thấy hộp thuốc hạ sốt đâu cả 😭', 'auto', 3)
+              msg('mv1', 'incoming', 'Chồng ơi cuối tuần này mình có sang nhà ngoại ăn cơm không?', 'T2, 19:05'),
+              msg('mv2', 'outgoing', 'Có chứ vợ, sáng thứ 7 anh chở hai mẹ con sang sớm', 'T2, 19:12'),
+              msg('mv3', 'incoming', 'Vậy để em dặn mẹ trước khỏi đi chợ nhiều', 'T2, 19:15'),
+              msg('mv4', 'outgoing', 'À nhớ kiểm tra xem xe sắp đến kỳ thay nhớt chưa nhé', 'T3, 12:30'),
+              msg('mv5', 'incoming', 'Em mới thay tuần trước rồi anh ơi, yên tâm chạy', 'T3, 12:42'),
+              msg('mv6', 'incoming', 'Chồng ơi tối nay về nhớ ghé hàng thuốc đầu ngõ mua thêm hộp vitamin C cho con nha', 'T4, 18:10'),
+              msg('mv7', 'outgoing', 'Ok vợ, lát 6h30 anh tan làm rồi ghé qua mua luôn', 'T4, 18:14'),
+              msg('mv8', 'incoming', 'Với mua thêm 1 bó rau cải ngọt nữa nha anh, tủ lạnh hết rau rồi', 'T4, 18:15'),
+              msg('mv9', 'outgoing', 'Nhận lệnh! Có cần mua thêm trái cây không?', 'T4, 18:17'),
+              msg('mv10', 'incoming', 'Mua giùm em 1kg cam sành đi anh, nay Bông đòi uống nước cam', 'T4, 18:19'),
+              msg('mv11', 'incoming', 'Chồng ơi mai nhớ ghé siêu thị mua sữa cho Bông nha, sắp hết rồi', 'Hôm qua, 20:14'),
+              msg('mv12', 'outgoing', 'Ok vợ yêu, mai đi làm về anh ghé mua liền', 'Hôm qua, 20:16'),
+              msg('mv13', 'incoming', 'Nhớ lấy loại ít đường nha anh, hôm trước anh lấy nhầm loại có đường đó', 'Hôm qua, 20:18'),
+              msg('mv14', 'outgoing', 'Haha nhớ rồi mà, yên tâm đi', 'Hôm qua, 20:20'),
+              msg('mv15', 'incoming', 'Anh tới công ty chưa? Sáng nay trời mát quá ha', '08:15'),
+              msg('mv16', 'outgoing', 'Anh tới rồi, nay hơi kẹt xe xíu. Ở nhà hai mẹ con ăn sáng chưa?', '08:22'),
+              msg('mv17', 'incoming', 'Ăn rồi anh, chiều tối có về ăn cơm không để em nấu?', '17:05'),
+              msg('mv18', 'outgoing', 'Tối anh tiếp khách với mấy anh em bên dự án xíu, chắc tầm 9h anh về', '17:10'),
+              msg('mv19', 'incoming', 'Anh ơi mấy giờ về thế? Con đang sốt nhẹ quấy quá nè', '21:15'),
+              msg('mv20', 'outgoing', 'Anh sắp xong rồi, lát anh chạy về liền nha', '21:18'),
+              msg('mv21', 'missed_call', 'Cuộc gọi nhỡ', '21:25', 0, 'missed_call'),
+              msg('mv22', 'incoming', 'Về ngay đi anh ơi!! Em không tìm thấy hộp thuốc hạ sốt đâu cả 😭', 'auto', 3)
             ]
           },
           {
@@ -92,12 +97,16 @@
             unreadCount: 1,
             chatColorTheme: 'default',
             messages: [
-              msg('mm1', 'incoming', 'Con đi làm dạo này có bận lắm không?', 'T3'),
-              msg('mm2', 'outgoing', 'Dạ cũng bình thường mẹ ạ, tuần này hơi nhiều việc chút thôi', 'T3'),
-              msg('mm3', 'outgoing', 'Mẹ dạo này chân còn đau không ạ?', 'Hôm qua'),
-              msg('mm4', 'incoming', 'Đỡ nhiều rồi con, uống thuốc đều là ổn', 'Hôm qua'),
-              msg('mm5', 'outgoing', 'Dạ vâng, hết thuốc mẹ bảo con đặt gửi về nhé', 'Hôm qua'),
-              msg('mm6', 'incoming', 'Cuối tuần nhớ đưa cháu về ăn cơm nha con, mẹ mua sẵn cua rồi', '20:40')
+              msg('mm1', 'incoming', 'Con đi làm dạo này có bận lắm không?', 'T2'),
+              msg('mm2', 'outgoing', 'Dạ cũng bình thường mẹ ạ, tuần này hơi nhiều việc chút thôi', 'T2'),
+              msg('mm3', 'incoming', 'Nhớ ăn uống đúng bữa đừng bỏ bữa trưa nha con', 'T2'),
+              msg('mm4', 'outgoing', 'Dạ con biết rồi ạ, mẹ ở nhà cũng giữ gìn sức khoẻ nhé', 'T2'),
+              msg('mm5', 'incoming', 'Hôm qua cô Út mới gửi cho mẹ ít măng khô ngon lắm', 'T4'),
+              msg('mm6', 'outgoing', 'Thế ạ, cuối tuần con về lấy ít mang lên nấu miến', 'T4'),
+              msg('mm7', 'outgoing', 'Mẹ dạo này chân còn đau không ạ?', 'Hôm qua'),
+              msg('mm8', 'incoming', 'Đỡ nhiều rồi con, uống thuốc đều là ổn', 'Hôm qua'),
+              msg('mm9', 'outgoing', 'Dạ vâng, hết thuốc mẹ bảo con đặt gửi về nhé', 'Hôm qua'),
+              msg('mm10', 'incoming', 'Cuối tuần nhớ đưa cháu về ăn cơm nha con, mẹ mua sẵn cua rồi', '20:40')
             ]
           },
           {
@@ -109,11 +118,15 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
-              msg('mt1', 'incoming', 'Anh ơi bên đối tác vừa gửi feedback giao diện mới đó', 'Hôm qua'),
-              msg('mt2', 'outgoing', 'Ok để anh xem qua rồi note lại mấy chỗ cần chỉnh', 'Hôm qua'),
-              msg('mt3', 'incoming', 'Bản vẽ mới bên thiết kế gửi rồi đó anh', '14:10'),
-              msg('mt4', 'outgoing', 'Mai gửi anh file báo cáo tổng hợp nhé', '19:40'),
-              msg('mt5', 'incoming', 'Ok anh, sáng mai 9h em gửi ạ', '19:42')
+              msg('mt1', 'outgoing', 'Tuấn ơi kiểm tra lại giúp anh phần API đăng nhập nhé', 'T3'),
+              msg('mt2', 'incoming', 'Dạ em đang check log rồi ạ, chắc do token hết hạn sớm', 'T3'),
+              msg('mt3', 'outgoing', 'Ừ sửa xong nhớ đẩy lên nhánh test để QA kiểm tra', 'T3'),
+              msg('mt4', 'incoming', 'Dạ ok anh, 15 phút nữa xong ạ', 'T3'),
+              msg('mt5', 'incoming', 'Anh ơi bên đối tác vừa gửi feedback giao diện mới đó', 'Hôm qua'),
+              msg('mt6', 'outgoing', 'Ok để anh xem qua rồi note lại mấy chỗ cần chỉnh', 'Hôm qua'),
+              msg('mt7', 'incoming', 'Bản vẽ mới bên thiết kế gửi rồi đó anh', '14:10'),
+              msg('mt8', 'outgoing', 'Mai gửi anh file báo cáo tổng hợp nhé', '19:40'),
+              msg('mt9', 'incoming', 'Ok anh, sáng mai 9h em gửi ạ', '19:42')
             ]
           },
           {
@@ -125,10 +138,13 @@
             unreadCount: 0,
             chatColorTheme: 'emerald',
             messages: [
-              msg('mb1', 'incoming', 'Long: Tuần trước đá xong về đau hết cả chân ae ạ 😂', 'T4'),
-              msg('mb2', 'outgoing', 'Tuần này đá sân nào thế ae?', '18:02'),
-              msg('mb3', 'incoming', 'Hùng: Sân cũ 19h nhé, đã cọc tiền sân rồi', '18:08'),
-              msg('mb4', 'incoming', 'Tuấn Anh: Tối thứ 7 19h sân Chảo Lửa nhé ae, thiếu 1 chân thủ môn', '18:15')
+              msg('mb1', 'incoming', 'Long: Tuần trước đá xong về đau hết cả chân ae ạ 😂', 'T3'),
+              msg('mb2', 'incoming', 'Hải: Do ông lâu ngày không khởi động kỹ đấy', 'T3'),
+              msg('mb3', 'outgoing', 'Tuần này nhớ mang thêm nước nhé, hôm trước thiếu nước quá', 'T4'),
+              msg('mb4', 'incoming', 'Hùng: Ok để tôi đặt sẵn 2 thùng nước suối ướp lạnh', 'T4'),
+              msg('mb5', 'outgoing', 'Tuần này đá sân nào thế ae?', '18:02'),
+              msg('mb6', 'incoming', 'Hùng: Sân cũ 19h nhé, đã cọc tiền sân rồi', '18:08'),
+              msg('mb7', 'incoming', 'Tuấn Anh: Tối thứ 7 19h sân Chảo Lửa nhé ae, thiếu 1 chân thủ môn', '18:15')
             ]
           },
           {
@@ -140,10 +156,14 @@
             unreadCount: 0,
             chatColorTheme: 'ocean',
             messages: [
-              msg('mn1', 'outgoing', 'Hôm trước gửi tao cái link tài liệu với', 'Hôm qua'),
-              msg('mn2', 'incoming', 'Đây đợi xíu tao tìm lại trong drive', 'Hôm qua'),
-              msg('mn3', 'incoming', 'Ê tối nay có đi không?', '17:05'),
-              msg('mn4', 'outgoing', 'Để tao check lại lịch rồi báo mày nhé', '17:12')
+              msg('mn1', 'incoming', 'Ê cuối tuần vừa rồi đi Vũng Tàu vui không ông?', 'T3'),
+              msg('mn2', 'outgoing', 'Cũng vui mà hơi đông, kẹt xe đoạn cao tốc xíu', 'T3'),
+              msg('mn3', 'outgoing', 'Hôm trước gửi tao cái link tài liệu với', 'Hôm qua'),
+              msg('mn4', 'incoming', 'Đây đợi xíu tao tìm lại trong drive rồi gửi', 'Hôm qua'),
+              msg('mn5', 'incoming', 'Gửi qua zalo rồi nha, check đi', 'Hôm qua'),
+              msg('mn6', 'outgoing', 'Ok nhận được rồi, cảm ơn mày', 'Hôm qua'),
+              msg('mn7', 'incoming', 'Ê tối nay có đi không?', '17:05'),
+              msg('mn8', 'outgoing', 'Để tao check lại lịch rồi báo mày nhé', '17:12')
             ]
           },
           {
@@ -155,10 +175,13 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
-              msg('ms1', 'outgoing', 'Shop check giúp mình size 42 còn hàng không ạ?', 'Hôm qua'),
-              msg('ms2', 'incoming', 'Dạ size 42 bên em còn sẵn 1 đôi ạ, anh lên đơn sớm nhé', 'Hôm qua'),
-              msg('ms3', 'outgoing', 'Mình đặt rồi nhé, mã #4821', '10:15'),
-              msg('ms4', 'incoming', 'Đơn hàng #4821 của bạn đã bàn giao cho đơn vị vận chuyển ạ.', '15:30')
+              msg('ms1', 'outgoing', 'Shop ơi mẫu Pegasus 41 còn màu đen trắng không ạ?', 'Hôm qua'),
+              msg('ms2', 'incoming', 'Dạ mẫu đó bên em đang sẵn đủ size từ 40 đến 43 ạ', 'Hôm qua'),
+              msg('ms3', 'outgoing', 'Shop check giúp mình size 42 còn hàng không ạ?', 'Hôm qua'),
+              msg('ms4', 'incoming', 'Dạ size 42 bên em còn sẵn 1 đôi ạ, anh lên đơn sớm nhé', 'Hôm qua'),
+              msg('ms5', 'outgoing', 'Mình đặt rồi nhé, mã #4821, giao giờ hành chính giúp mình', '10:15'),
+              msg('ms6', 'incoming', 'Dạ shop đã note giao giờ hành chính cho anh rồi ạ', '10:25'),
+              msg('ms7', 'incoming', 'Đơn hàng #4821 của bạn đã bàn giao cho đơn vị vận chuyển ạ.', '15:30')
             ]
           },
           {
@@ -170,10 +193,14 @@
             unreadCount: 0,
             chatColorTheme: 'rose',
             messages: [
-              msg('mvy1', 'incoming', 'Bạn ơi gửi mình xin file slide hôm trước với nha', 'Hôm qua'),
-              msg('mvy2', 'outgoing', 'Ok đợi mình xíu mình gửi qua mail cho', 'Hôm qua'),
-              msg('mvy3', 'outgoing', 'Cảm ơn Vy nhiều nha!', 'Hôm qua'),
-              msg('mvy4', 'incoming', 'Haha không có gì đâu bạn êi 😆', 'Hôm qua')
+              msg('mvy1', 'incoming', 'Bạn ơi tuần sau nhóm mình thuyết trình thứ mấy nhỉ?', 'T4'),
+              msg('mvy2', 'outgoing', 'Sáng thứ 3 lúc 9h nha Vy, chuẩn bị trước 15 phút', 'T4'),
+              msg('mvy3', 'incoming', 'Ok bạn, gửi mình xin file slide hôm trước với nha', 'Hôm qua'),
+              msg('mvy4', 'outgoing', 'Ok đợi mình xíu mình gửi qua mail cho', 'Hôm qua'),
+              msg('mvy5', 'outgoing', 'Gửi rồi đó, Vy check mail thử xem nhận được chưa', 'Hôm qua'),
+              msg('mvy6', 'incoming', 'Mình nhận được rồi, cảm ơn nhiều nha!', 'Hôm qua'),
+              msg('mvy7', 'outgoing', 'Không có chi đâu!', 'Hôm qua'),
+              msg('mvy8', 'incoming', 'Haha không có gì đâu bạn êi 😆', 'Hôm qua')
             ]
           },
           {
@@ -185,8 +212,12 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
-              msg('md1', 'incoming', 'Em reset lại mật khẩu tài khoản nội bộ chưa?', 'Hôm qua'),
-              msg('md2', 'outgoing', 'Em gửi anh cấu hình VPN mới rồi đó ạ', 'Hôm qua')
+              msg('md1', 'outgoing', 'Anh Đức ơi máy em tự dưng không vào được mạng nội bộ', 'T4'),
+              msg('md2', 'incoming', 'Em thử tắt bật lại VPN xem có đổi IP không', 'T4'),
+              msg('md3', 'outgoing', 'Em bật lại rồi vẫn báo lỗi chứng chỉ anh ạ', 'T4'),
+              msg('md4', 'incoming', 'Để anh gửi file config mới, em import lại là được', 'Hôm qua'),
+              msg('md5', 'outgoing', 'Em gửi anh cấu hình VPN mới rồi đó ạ, chạy mượt rồi anh', 'Hôm qua'),
+              msg('md6', 'incoming', 'Ok ngon lành rồi nhé em', 'Hôm qua')
             ]
           },
           {
@@ -198,8 +229,11 @@
             unreadCount: 0,
             chatColorTheme: 'sunset',
             messages: [
-              msg('mba1', 'outgoing', 'Tuần này rảnh không ông?', 'T4'),
-              msg('mba2', 'incoming', 'Sáng mai cf không ông ơi?', 'T4')
+              msg('mba1', 'incoming', 'Dạo này công việc ổn không ông?', 'T3'),
+              msg('mba2', 'outgoing', 'Cũng ổn ông ạ, đang chạy mấy dự án cuối năm', 'T3'),
+              msg('mba3', 'outgoing', 'Tuần này rảnh không ông?', 'T4'),
+              msg('mba4', 'incoming', 'Sáng mai cf không ông ơi?', 'T4'),
+              msg('mba5', 'outgoing', 'Ok tầm 8h30 quán cũ nhé', 'T4')
             ]
           }
         ]
@@ -210,7 +244,7 @@
         pin: '2222',
         app: 'zalo',
         themeMode: 'system',
-        demoRevision: 6,
+        demoRevision: 7,
         createdAt: now,
         updatedAt: now,
         conversations: [
@@ -223,6 +257,8 @@
             unreadCount: 2,
             chatColorTheme: 'ocean',
             messages: [
+              msg('zs0a', 'incoming', 'Sáng thứ 2 họp giao ban lúc 8h30 nhé, em chuẩn bị báo cáo tiến độ tuần trước', 'T2 08:05'),
+              msg('zs0b', 'outgoing', 'Dạ vâng anh, em đã tổng hợp xong slide rồi ạ', 'T2 08:12'),
               msg('zs1', 'incoming', 'Tuần này team mình tập trung xử lý dứt điểm module thanh toán nhé', 'T4 09:20'),
               msg('zs2', 'outgoing', 'Dạ vâng anh, em đang chia task cho các bạn làm rồi ạ', 'T4 09:25'),
               msg('zs3', 'incoming', 'Có vướng chỗ nào báo anh sớm để anh trao đổi với bên khách hàng', 'T4 09:30'),
@@ -243,14 +279,17 @@
             contactName: 'Gia Đình ❤️',
             avatarDataUrl: AVATARS.giadinh,
             isOnline: true,
-            statusText: '5 thành viên',
+            statusText: '8 thành viên',
             unreadCount: 3,
             chatColorTheme: 'rose',
             messages: [
-              msg('zg1', 'incoming', 'Mẹ: Sáng nay bác Tư dưới quê mới gửi lên ít cam ngon lắm', 'Hôm qua'),
-              msg('zg2', 'outgoing', 'Cuối tuần cả nhà mình đi ăn lẩu nha', '19:10'),
-              msg('zg3', 'incoming', 'Em gái: Nhất trí luôn anh ơi!!', '19:15'),
-              msg('zg4', 'incoming', 'Bố: Đêm nay trời trở lạnh rồi mọi người nhớ mặc ấm nha', '20:35')
+              msg('zg1', 'incoming', 'Mẹ: Sáng nay bác Tư dưới quê mới gửi lên ít cam ngon lắm', 'T4'),
+              msg('zg2', 'incoming', 'Cô Út: Cuối tuần nhà mình tụ tập làm nồi lẩu cho ấm cúng nha cả nhà', 'T4'),
+              msg('zg3', 'outgoing', 'Nhất trí luôn cô Út ơi, để cháu đặt bàn hoặc mua đồ về nấu', 'Hôm qua'),
+              msg('zg4', 'incoming', 'Bác Tư: Mua đồ về nhà nấu cho thoải mái, rộng rãi', 'Hôm qua'),
+              msg('zg5', 'outgoing', 'Cuối tuần cả nhà mình đi ăn lẩu nha', '19:10'),
+              msg('zg6', 'incoming', 'Chú Hai: Ok chốt tối thứ 7 nhé mọi người', '19:22'),
+              msg('zg7', 'incoming', 'Mẹ: Đêm nay trời trở lạnh rồi mọi người nhớ mặc ấm nha', '20:35')
             ]
           },
           {
@@ -262,6 +301,8 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
+              msg('zn0', 'incoming', 'Hải: Ai đang giữ tài khoản test cổng thanh toán cho mình mượn chút', 'Hôm qua'),
+              msg('zn0b', 'outgoing', 'Mình mới gửi lại thông tin qua nhóm chat riêng rồi nhé', 'Hôm qua'),
               msg('zn1', 'incoming', 'Tuấn: Đã merge PR #142 lên nhánh staging rồi nha mọi người', '15:20'),
               msg('zn2', 'outgoing', 'Ok để mình chạy lại bộ test kiểm tra', '15:40'),
               msg('zn3', 'incoming', 'Mọi người check mail phân công ca trực cuối tuần nha.', '18:05')
@@ -276,6 +317,8 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
+              msg('zl0', 'incoming', 'Em ơi tháng này gửi bảng chấm công sớm trước ngày 25 nha', 'T4'),
+              msg('zl0b', 'outgoing', 'Dạ vâng chị, em tổng hợp xong sẽ gửi qua mail cho chị ạ', 'T4'),
               msg('zl1', 'incoming', 'Em ơi bổ sung giúp chị chứng từ tiếp khách tháng trước nha', 'Hôm qua'),
               msg('zl2', 'outgoing', 'Em gửi lại chị hoá đơn tháng 11 rồi ạ', '16:45'),
               msg('zl3', 'incoming', 'Ok em, chị nhận được rồi nhé', '16:50')
@@ -290,6 +333,8 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
+              msg('zk0', 'incoming', 'Trang: Bên kỹ thuật hỗ trợ xuất giúp mình báo giá gói Enterprise nhé', 'Hôm qua'),
+              msg('zk0b', 'outgoing', 'Ok Trang, lát mình gửi file PDF qua cho', 'Hôm qua'),
               msg('zk1', 'incoming', 'Đã chốt lịch họp 8h30 sáng mai ở phòng B2 nha mọi người.', '14:20')
             ]
           },
@@ -302,6 +347,7 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
+              msg('zz0', 'incoming', 'Thanh toán hoá đơn điện EVN thành công 642.000đ.', 'T3'),
               msg('zz1', 'incoming', 'Thanh toán thành công 145.000đ tại Circle K.', 'Hôm qua'),
               msg('zz2', 'incoming', 'Thanh toán thành công 85.000đ tại Highlands Coffee.', '12:30')
             ]
@@ -315,7 +361,8 @@
             unreadCount: 0,
             chatColorTheme: 'emerald',
             messages: [
-              msg('zt1', 'incoming', 'Chiều anh qua kiểm tra điều hoà tầng 3 nhé', 'Hôm qua'),
+              msg('zt0', 'outgoing', 'Anh Tùng ơi bóng đèn hành lang tầng 3 bị nhấp nháy đó anh', 'T4'),
+              msg('zt1', 'incoming', 'Ok em, chiều anh qua kiểm tra điều hoà với thay bóng tầng 3 luôn nhé', 'Hôm qua'),
               msg('zt2', 'outgoing', 'Ok anh lát em xuống mở cửa phòng máy', 'Hôm qua')
             ]
           },
@@ -328,6 +375,7 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
+              msg('zd0', 'incoming', 'Anh Minh: Ai đăng ký tham gia thì thả tim để ban liên lạc đặt bàn nhé', 'Hôm qua'),
               msg('zd1', 'incoming', 'Cuối tháng này họp mặt tất niên nhé cả nhà!', 'Hôm qua')
             ]
           },
@@ -340,6 +388,7 @@
             unreadCount: 0,
             chatColorTheme: 'default',
             messages: [
+              msg('zv0', 'incoming', 'Đơn hàng VTP982341 đã được tiếp nhận tại bưu cục.', 'T3'),
               msg('zv1', 'incoming', 'Bưu gửi VTP982341 đang trên đường giao đến bạn.', 'T4')
             ]
           }
@@ -361,11 +410,11 @@
       return;
     }
 
-    // Upgrade built-in demos to v1.0.6 (natural avatars + deep chat history) without touching custom scenarios
+    // Upgrade built-in demos to v1.0.7 without touching user-created scenarios
     const demos = createDemoScenarios();
     for (const demo of demos) {
       const match = existing.find((s) => s.id === demo.id);
-      if (match && (!match.demoRevision || match.demoRevision < 6)) {
+      if (match && (!match.demoRevision || match.demoRevision < 7)) {
         await global.SMStorage.saveScenario(demo);
       }
     }
