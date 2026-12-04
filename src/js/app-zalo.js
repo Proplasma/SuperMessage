@@ -89,7 +89,7 @@
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
             <input id="zalo-search-input" class="zalo-search-input" type="search" placeholder="Tìm kiếm" value="${esc(searchQuery)}">
           </div>
-          <button type="button" class="zalo-header-btn" aria-label="Quét QR">
+          <button type="button" class="zalo-header-btn" aria-label="Quét QR" data-lag-action="Đang mở máy quét QR...">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
           </button>
           <button type="button" class="zalo-header-btn" id="zalo-theme-toggle" title="Đổi Sáng/Tối">
@@ -100,9 +100,9 @@
         <div class="zalo-sub-tabs">
           <div class="zalo-sub-tab-group">
             <span class="zalo-sub-tab active">Ưu tiên</span>
-            <span class="zalo-sub-tab">Khác</span>
+            <span class="zalo-sub-tab" data-lag-action="Đang tải hộp thư khác...">Khác</span>
           </div>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          <svg data-lag-action="Đang tải bộ lọc..." style="cursor:pointer;" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
         </div>
 
         <div class="zalo-chat-list">${rowsHtml || '<div style="text-align:center;padding:24px;color:var(--zalo-sub);font-size:13px;">Không có kết quả</div>'}</div>
@@ -113,19 +113,19 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
             <span>Tin nhắn</span>
           </button>
-          <button type="button" class="zalo-tab">
+          <button type="button" class="zalo-tab" data-lag-action="Đang đồng bộ danh bạ...">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
             <span>Danh bạ</span>
           </button>
-          <button type="button" class="zalo-tab">
+          <button type="button" class="zalo-tab" data-lag-action="Đang tải Khám phá...">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             <span>Khám phá</span>
           </button>
-          <button type="button" class="zalo-tab">
+          <button type="button" class="zalo-tab" data-lag-action="Đang tải Nhật ký...">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
             <span>Nhật ký</span>
           </button>
-          <button type="button" class="zalo-tab">
+          <button type="button" class="zalo-tab" data-lag-action="Đang tải thông tin cá nhân...">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
             <span>Cá nhân</span>
           </button>
@@ -173,7 +173,7 @@
         if (m.type === 'missed_call') {
           return `
             <div class="zalo-row ${dirClass}">
-              <div class="zalo-missed-card">
+              <div class="zalo-missed-card" data-lag-action="Đang thực hiện cuộc gọi..." style="cursor:pointer;">
                 <div class="zalo-missed-icon">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.17-1.17a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68a2 2 0 0 1 1.8 2V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11l-1.27 1.27"/><line x1="22" y1="2" x2="15" y2="9"/><polyline points="15 2 15 9 22 9"/></svg>
                 </div>
@@ -224,9 +224,9 @@
             </div>
           </div>
           <div class="zalo-thread-actions">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68A2 2 0 0 1 22 16.92z"/></svg>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            <svg data-lag-action="Đang kết nối cuộc gọi thoại..." style="cursor:pointer;" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.98.35 1.93.68 2.83a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.83.68A2 2 0 0 1 22 16.92z"/></svg>
+            <svg data-lag-action="Đang kết nối cuộc gọi video..." style="cursor:pointer;" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <svg data-lag-action="Đang tải tuỳ chọn..." style="cursor:pointer;" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </div>
         </div>
 
@@ -237,11 +237,11 @@
         </div>
 
         <form class="zalo-composer" id="zalo-composer-form">
-          <button type="button" class="zalo-composer-icon" aria-label="Emoji">
+          <button type="button" class="zalo-composer-icon" aria-label="Emoji" data-lag-action="Đang tải bộ biểu cảm...">
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/></svg>
           </button>
           <input id="zalo-composer-input" class="zalo-composer-input" type="text" placeholder="Tin nhắn" autocomplete="off">
-          <button type="button" class="zalo-composer-icon" aria-label="Ảnh">
+          <button type="button" class="zalo-composer-icon" aria-label="Ảnh" data-lag-action="Đang tải thư viện ảnh...">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           </button>
           <button type="submit" id="zalo-send-btn" class="zalo-send-btn">👍</button>

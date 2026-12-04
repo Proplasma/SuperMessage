@@ -103,7 +103,7 @@
         </div>
 
         <div class="lock-footer">
-          <span class="lock-emergency">Cuộc gọi khẩn cấp</span>
+          <span class="lock-emergency" data-lag-action="Đang kết nối cuộc gọi khẩn cấp...">Cuộc gọi khẩn cấp</span>
         </div>
       </div>
     </main>
@@ -127,6 +127,22 @@
 
     <!-- Brief Toast -->
     <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Realistic Network Lag / Server Busy Overlay -->
+    <div id="lag-overlay" class="lag-overlay hidden" role="dialog" aria-modal="true">
+      <div id="lag-loading-box" class="lag-box">
+        <div class="lag-spinner" aria-hidden="true"></div>
+        <div id="lag-loading-text" class="lag-text">Đang kết nối...</div>
+      </div>
+      <div id="lag-error-box" class="lag-dialog hidden">
+        <div class="lag-dialog-title">Thông báo</div>
+        <div id="lag-error-text" class="lag-dialog-body"></div>
+        <div class="lag-dialog-actions">
+          <button type="button" id="lag-retry-btn" class="lag-dialog-btn">Thử lại</button>
+          <button type="button" id="lag-close-btn" class="lag-dialog-btn primary">Đóng</button>
+        </div>
+      </div>
+    </div>
 
     <!-- One UI 8.0 Bottom Gesture Pill -->
     <div class="nav-gesture-bar" aria-hidden="true">

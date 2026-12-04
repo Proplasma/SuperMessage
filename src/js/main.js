@@ -104,6 +104,87 @@
     if (banner) banner.classList.add('hidden');
   }
 
+  const LAG_MESSAGES = [
+    'Kết nối mạng không ổn định. Vui lòng kiểm tra lại Wi-Fi hoặc dữ liệu di động.',
+    'Không thể kết nối đến máy chủ. Hệ thống đang bận, vui lòng thử lại sau.',
+    'Mạng yếu hoặc quá thời gian chờ phản hồi từ máy chủ.',
+    'Tạm thời không thể tải dữ liệu. Vui lòng thử lại sau ít phút.'
+  ];
+  let lagTimer = null;
+  let lastLagLabel = 'Đang kết nối...';
+
+  function simulateNetworkLag(loadingText) {
+    const overlay = document.getElementById('lag-overlay');
+    const loadBox = document.getElementById('lag-loading-box');
+    const errBox = document.getElementById('lag-error-box');
+    const loadTextEl = document.getElementById('lag-loading-text');
+    const errTextEl = document.getElementById('lag-error-text');
+    if (!overlay || !loadBox || !errBox) return;
+
+    lastLagLabel = loadingText || 'Đang kết nối...';
+    loadTextEl.textContent = lastLagLabel;
+    loadBox.classList.remove('hidden');
+    errBox.classList.add('hidden');
+    overlay.classList.remove('hidden');
+
+    clearTimeout(lagTimer);
+    const delay = 1100 + Math.floor(Math.random() * 800);
+    lagTimer = setTimeout(() => {
+      loadBox.classList.add('hidden');
+      errTextEl.textContent = LAG_MESSAGES[Math.floor(Math.random() * LAG_MESSAGES.length)];
+      errBox.classList.remove('hidden');
+    }, delay);
+  }
+
+  function hideLagOverlay() {
+    clearTimeout(lagTimer);
+    const overlay = document.getElementById('lag-overlay');
+    if (overlay) overlay.classList.add('hidden');
+  }
+
+  function installReloadGuard() {
+    let startY = 0;
+    document.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches && e.touches.length === 1) {
+          startY = e.touches[0].clientY;
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const deltaY = e.touches[0].clientY - startY;
+        if (deltaY <= 0) return;
+
+        // Walk up to find a scrollable ancestor
+        let el = e.target;
+        let canScrollUp = false;
+        while (el && el !== document.body) {
+          if (el.scrollHeight > el.clientHeight && el.scrollTop > 0) {
+            canScrollUp = true;
+            break;
+          }
+          el = el.parentElement;
+        }
+        if (!canScrollUp) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) {
+        e.preventDefault();
+      }
+    });
+  }
+
   function openLightbox(src) {
     const lb = document.getElementById('lightbox');
     const img = document.getElementById('lightbox-img');
@@ -149,6 +230,19 @@
       });
     }
 
+    const lagRetry = document.getElementById('lag-retry-btn');
+    const lagClose = document.getElementById('lag-close-btn');
+    if (lagRetry) lagRetry.addEventListener('click', () => simulateNetworkLag(lastLagLabel));
+    if (lagClose) lagClose.addEventListener('click', hideLagOverlay);
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-lag-action]');
+      if (target) {
+        simulateNetworkLag(target.getAttribute('data-lag-action') || 'Đang tải...');
+      }
+    });
+
+    installReloadGuard();
     lockDevice();
   }
 
@@ -157,7 +251,8 @@
     showHeadsUp,
     openLightbox,
     showToast,
-    lockDevice
+    lockDevice,
+    simulateNetworkLag
   };
 
   if (document.readyState === 'loading') {

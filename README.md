@@ -2,7 +2,7 @@
 
 Ứng dụng giả lập giao diện **Facebook Messenger** và **Zalo** chạy trên **Android Kiosk Mode** (mô phỏng Samsung One UI 8.0), giúp bạn tạo các kịch bản tin nhắn / cuộc gọi nhỡ đến theo thời gian trễ để xử lý các tình huống cần rời đi tế nhị.
 
-## Tính năng chính (v1.0.0)
+## Tính năng chính (v1.0.3)
 
 - **Màn hình khoá PIN Samsung One UI 8.0**: Thanh trạng thái hiển thị giờ (24h) và % pin realtime từ thiết bị (kèm fallback).
 - **Phân nhánh kịch bản theo mã PIN**:
