@@ -70,3 +70,9 @@
 - [X] T018 Wire app bootstrap, theme controller, and screen router in `src/js/main.js`
 - [X] T019 Run `node scripts/build.js` to generate standalone `product/SuperMessage.html` and verify zero external dependencies
 - [X] T020 Validate `product/SuperMessage.html` against `quickstart.md` scenarios in headless/real browser and verify all checks pass
+- [X] T021 Implement pull-to-refresh touch guard, `F5`/`Ctrl+R` block, and realistic lag spinner + network error overlay in `src/index.html`, `src/css/base.css`, `src/js/main.js`
+- [X] T022 Update One UI 8.0 status bar to pill-shaped battery indicator in `src/index.html`, `src/css/oneui.css`, `src/js/telemetry.js`
+- [X] T023 Refine Messenger and Zalo UIs to match real One UI 8.0 screenshots (`exampleUI/`, gitignored) in `src/css/messenger.css`, `src/js/app-messenger.js`, `src/css/zalo.css`, `src/js/app-zalo.js`
+- [X] T024 Expand built-in demos to 14+ contacts each with offline lifestyle avatars, deep multi-day histories, and random background/history generators in `src/js/defaults.js`
+- [X] T025 Add LLM Quick-Import Studio (`🤖 Nạp LLM`), background generators, and Live Interactive Preview (`👁️ Xem trước`) in `src/js/setup.js`, `src/css/setup.css`, `src/js/main.js`, and `LLM_PROMPT_GUIDE.md`
+- [X] T026 Document v2+ scheduled clock-time messages and timed fake incoming calls in `ROADMAP.md` and rebuild `product/SuperMessage.html`
