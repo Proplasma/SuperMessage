@@ -26,17 +26,22 @@
   function lockDevice() {
     global.SMScheduler.clearAll();
     hideHeadsUp();
+    const pvBar = document.getElementById('preview-bar');
+    if (pvBar) pvBar.classList.add('hidden');
     applyTheme(globalSettings ? globalSettings.defaultTheme : 'dark');
     global.SMLockScreen.reset();
     showScreen('screen-lock');
   }
 
-  function launchScenario(scenario) {
+  function launchScenario(scenario, isPreview) {
     const theme =
       scenario.themeMode && scenario.themeMode !== 'system'
         ? scenario.themeMode
         : globalSettings.defaultTheme;
     applyTheme(theme);
+
+    const pvBar = document.getElementById('preview-bar');
+    if (pvBar) pvBar.classList.toggle('hidden', !isPreview);
 
     const msgRoot = document.getElementById('messenger-root');
     const zaloRoot = document.getElementById('zalo-root');
@@ -56,6 +61,45 @@
         controller.deliverMessage(convId, msg);
       }
     });
+  }
+
+  function previewScenario(scenario, onConfirmSave, onClosePreview) {
+    const pvSave = document.getElementById('pv-save-btn');
+    const pvReplay = document.getElementById('pv-replay-btn');
+    const pvExit = document.getElementById('pv-exit-btn');
+
+    if (pvSave) {
+      pvSave.classList.toggle('hidden', typeof onConfirmSave !== 'function');
+      pvSave.onclick = async () => {
+        global.SMScheduler.clearAll();
+        hideHeadsUp();
+        if (typeof onConfirmSave === 'function') {
+          await onConfirmSave();
+        }
+      };
+    }
+
+    if (pvReplay) {
+      pvReplay.onclick = () => {
+        hideHeadsUp();
+        launchScenario(scenario, true);
+        showToast('Đang chạy lại kịch bản xem trước...');
+      };
+    }
+
+    if (pvExit) {
+      pvExit.onclick = () => {
+        global.SMScheduler.clearAll();
+        hideHeadsUp();
+        const pvBar = document.getElementById('preview-bar');
+        if (pvBar) pvBar.classList.add('hidden');
+        applyTheme(globalSettings ? globalSettings.defaultTheme : 'dark');
+        showScreen('screen-setup');
+        if (typeof onClosePreview === 'function') onClosePreview();
+      };
+    }
+
+    launchScenario(scenario, true);
   }
 
   async function openSetup() {
@@ -252,7 +296,8 @@
     openLightbox,
     showToast,
     lockDevice,
-    simulateNetworkLag
+    simulateNetworkLag,
+    previewScenario
   };
 
   if (document.readyState === 'loading') {

@@ -137,3 +137,68 @@
   flex-direction: column;
   gap: 6px;
 }
+
+/* Live Preview Floating Bar */
+.preview-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 70px;
+  background: rgba(20, 22, 28, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  border-radius: 16px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 300;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.preview-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #60a5fa;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pv-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.pv-btn.primary {
+  background: #22c55e;
+  color: #ffffff;
+}
+
+.pv-btn.danger {
+  background: rgba(239, 68, 68, 0.28);
+  color: #fca5a5;
+}
+
+.setup-check-box {
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}

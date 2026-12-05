@@ -47,6 +47,7 @@
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="setup-btn secondary sm" data-preview-id="${esc(s.id)}">👁️ Thử</button>
           <button type="button" class="setup-btn secondary sm" data-edit-id="${esc(s.id)}">Sửa</button>
           <button type="button" class="setup-btn danger sm" data-del-id="${esc(s.id)}">Xoá</button>
         </div>
@@ -63,7 +64,10 @@
         <div class="setup-card">
           <div class="setup-row">
             <span class="setup-card-title">Danh sách kịch bản</span>
-            <button type="button" class="setup-btn sm" id="setup-new-btn">+ Thêm mới</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="setup-btn secondary sm" id="setup-llm-btn">🤖 Nạp LLM</button>
+              <button type="button" class="setup-btn sm" id="setup-new-btn">+ Thêm mới</button>
+            </div>
           </div>
           ${itemsHtml || '<div style="font-size:13px;color:var(--text-muted);">Chưa có kịch bản nào.</div>'}
         </div>
@@ -106,6 +110,10 @@
       if (typeof onExitCallback === 'function') onExitCallback();
     });
 
+    document.getElementById('setup-llm-btn').addEventListener('click', () => {
+      renderLlmStudio();
+    });
+
     document.getElementById('setup-new-btn').addEventListener('click', () => {
       const filler = global.SMDefaults.generateFillerHistory(6);
       const bgConvs = global.SMDefaults.generateBackgroundConversations('messenger', 8);
@@ -139,6 +147,15 @@
         ].concat(bgConvs)
       };
       renderEditor();
+    });
+
+    rootEl.querySelectorAll('[data-preview-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = scenarios.find((s) => s.id === btn.getAttribute('data-preview-id'));
+        if (found) {
+          global.SMMain.previewScenario(found, null, renderMainList);
+        }
+      });
     });
 
     rootEl.querySelectorAll('[data-edit-id]').forEach((btn) => {
@@ -458,6 +475,220 @@
       await refreshData();
       renderMainList();
       global.SMMain.showToast('Đã lưu kịch bản!');
+    });
+  }
+
+  function buildLlmPrompt(situation, app, pin, delaySec) {
+    return `Hãy đóng vai chuyên gia viết kịch bản hội thoại tiếng Việt tự nhiên cho ứng dụng SuperMessage.
+TÌNH HUỐNG CẦN TẠO: "${situation}"
+
+YÊU CẦU BẮT BUỘC:
+1. Trả về DUY NHẤT 1 khối JSON hợp lệ (không giải thích thêm bên ngoài).
+2. Cuộc trò chuyện chính phải có ít nhất 10-14 tin nhắn quá khứ tự nhiên (từ T2, T3, Hôm qua, Sáng nay...) để nhìn như đã nhắn tin từ lâu, KHÔNG được chỉ có 1-2 tin.
+3. Có 1-2 tin nhắn (hoặc cuộc gọi nhỡ type="missed_call") quan trọng đến sau khi mở app với "delaySeconds": ${delaySec} và "displayTime": "auto".
+4. Dùng đúng cấu trúc JSON sau:
+{
+  "id": "sc-${Date.now()}",
+  "name": "Tên ngắn gọn cho kịch bản",
+  "pin": "${pin}",
+  "app": "${app}",
+  "themeMode": "system",
+  "conversations": [
+    {
+      "id": "conv-main-1",
+      "contactName": "Tên người gửi (VD: Vợ yêu ❤️ / Sếp Hùng)",
+      "avatarDataUrl": "",
+      "isOnline": true,
+      "statusText": "${app === 'zalo' ? 'Vừa mới truy cập' : 'Đang hoạt động'}",
+      "unreadCount": 1,
+      "chatColorTheme": "default",
+      "messages": [
+        { "id": "m1", "type": "text", "direction": "incoming", "text": "Tin cũ...", "imageDataUrl": "", "displayTime": "T3, 19:10", "delaySeconds": 0 },
+        { "id": "m2", "type": "text", "direction": "outgoing", "text": "Trả lời cũ...", "imageDataUrl": "", "displayTime": "T3, 19:15", "delaySeconds": 0 },
+        { "id": "m-main", "type": "text", "direction": "incoming", "text": "Tin nhắn chính cần trốn về...", "imageDataUrl": "", "displayTime": "auto", "delaySeconds": ${delaySec} }
+      ]
+    }
+  ]
+}`;
+  }
+
+  function parseLlmScenarioJson(rawText, autoEnrich) {
+    let cleaned = String(rawText || '').trim();
+    const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fenceMatch) cleaned = fenceMatch[1].trim();
+    const parsed = JSON.parse(cleaned);
+
+    // Support either single Scenario object or { scenarios: [ ... ] }
+    const sc = Array.isArray(parsed.scenarios) ? parsed.scenarios[0] : parsed;
+    if (!sc || typeof sc !== 'object') throw new Error('Không tìm thấy object kịch bản hợp lệ.');
+    if (!sc.name || !String(sc.name).trim()) sc.name = 'Kịch bản LLM';
+    if (!sc.id) sc.id = 'sc-' + Date.now();
+    sc.pin = String(sc.pin || '').replace(/\D/g, '');
+    if (!/^[0-9]{4,8}$/.test(sc.pin) || sc.pin === '3693690') {
+      throw new Error(`Mã PIN "${sc.pin}" không hợp lệ (cần 4-8 chữ số và khác 3693690).`);
+    }
+    if (sc.app !== 'messenger' && sc.app !== 'zalo') {
+      throw new Error('Trường "app" phải là "messenger" hoặc "zalo".');
+    }
+    if (!Array.isArray(sc.conversations) || sc.conversations.length === 0) {
+      throw new Error('Kịch bản phải có ít nhất 1 cuộc trò chuyện.');
+    }
+
+    sc.conversations = sc.conversations.map((c, idx) => ({
+      id: c.id || `conv-${Date.now()}-${idx}`,
+      contactName: c.contactName || `Liên hệ ${idx + 1}`,
+      avatarDataUrl: c.avatarDataUrl || '',
+      isOnline: c.isOnline !== false,
+      statusText: c.statusText || (sc.app === 'zalo' ? 'Vừa mới truy cập' : 'Đang hoạt động'),
+      unreadCount: Number(c.unreadCount) || 0,
+      chatColorTheme: c.chatColorTheme || 'default',
+      messages: Array.isArray(c.messages) ? c.messages : []
+    }));
+
+    if (autoEnrich && sc.conversations.length <= 2) {
+      const bg = global.SMDefaults.generateBackgroundConversations(sc.app, 10);
+      sc.conversations = sc.conversations.concat(bg);
+    }
+    return sc;
+  }
+
+  function renderLlmStudio() {
+    let parsedScenario = null;
+
+    rootEl.innerHTML = `
+      <div class="setup-header">
+        <button type="button" class="setup-btn secondary sm" id="llm-back-btn">← Quay lại</button>
+        <span class="setup-title">Nạp nhanh bằng LLM</span>
+        <span style="width:60px;"></span>
+      </div>
+      <div class="setup-body">
+        <div class="setup-card">
+          <span class="setup-card-title">1. Tạo Prompt gửi ChatGPT / Gemini</span>
+          <div class="setup-field">
+            <label class="setup-label">Mô tả tình huống bạn muốn diễn</label>
+            <textarea id="llm-situation" class="setup-textarea" rows="3" placeholder="VD: Đang đi nhậu với bạn, muốn vợ nhắn tin giục về vì con bị sốt nhẹ trên Messenger..."></textarea>
+          </div>
+          <div class="setup-row">
+            <div class="setup-field" style="flex:1;">
+              <label class="setup-label">Ứng dụng</label>
+              <select id="llm-app" class="setup-select">
+                <option value="messenger">Messenger</option>
+                <option value="zalo">Zalo</option>
+              </select>
+            </div>
+            <div class="setup-field" style="flex:1;">
+              <label class="setup-label">Mã PIN (4-8 số)</label>
+              <input id="llm-pin" class="setup-input" type="tel" maxlength="8" value="4444">
+            </div>
+            <div class="setup-field" style="flex:1;">
+              <label class="setup-label">Trễ (giây)</label>
+              <input id="llm-delay" class="setup-input" type="number" min="1" max="120" value="3">
+            </div>
+          </div>
+          <button type="button" class="setup-btn secondary" id="llm-copy-prompt">📋 Copy Prompt gửi LLM</button>
+          <textarea id="llm-prompt-preview" class="setup-textarea hidden" rows="5" readonly style="font-size:11.5px;"></textarea>
+        </div>
+
+        <div class="setup-card">
+          <span class="setup-card-title">2. Dán JSON từ LLM & Xem trước</span>
+          <textarea id="llm-json-input" class="setup-textarea" rows="6" placeholder="Dán toàn bộ kết quả JSON từ ChatGPT / Gemini vào đây..."></textarea>
+          <label style="font-size:13px;display:flex;align-items:center;gap:8px;color:var(--text-secondary);">
+            <input id="llm-auto-bg" type="checkbox" checked> Tự động thêm 10 cuộc trò chuyện nền nếu thiếu
+          </label>
+          <div id="llm-check-result" class="setup-check-box hidden"></div>
+          <div class="setup-row">
+            <button type="button" class="setup-btn secondary" id="llm-verify-btn" style="flex:1;">🔍 Kiểm tra</button>
+            <button type="button" class="setup-btn" id="llm-preview-btn" style="flex:1;">👁️ Xem trước</button>
+          </div>
+          <button type="button" class="setup-btn" id="llm-save-btn" style="background:#16a34a;">💾 Lưu & Nạp ngay</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('llm-back-btn').addEventListener('click', renderMainList);
+
+    document.getElementById('llm-copy-prompt').addEventListener('click', async () => {
+      const sit = document.getElementById('llm-situation').value.trim() || 'Vợ nhắn tin giục về sớm vì có việc gia đình';
+      const app = document.getElementById('llm-app').value;
+      const pin = document.getElementById('llm-pin').value.replace(/\D/g, '') || '4444';
+      const delay = Math.max(1, Number(document.getElementById('llm-delay').value) || 3);
+      const prompt = buildLlmPrompt(sit, app, pin, delay);
+
+      const box = document.getElementById('llm-prompt-preview');
+      box.value = prompt;
+      box.classList.remove('hidden');
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(prompt);
+          global.SMMain.showToast('Đã copy Prompt! Hãy dán vào ChatGPT / Gemini');
+          return;
+        }
+      } catch (_) {}
+      box.focus();
+      box.select();
+      global.SMMain.showToast('Hãy copy đoạn Prompt hiện bên dưới');
+    });
+
+    function runCheck() {
+      const raw = document.getElementById('llm-json-input').value;
+      const autoBg = document.getElementById('llm-auto-bg').checked;
+      const resBox = document.getElementById('llm-check-result');
+      try {
+        parsedScenario = parseLlmScenarioJson(raw, autoBg);
+        const mainConv = parsedScenario.conversations[0];
+        const msgs = mainConv.messages || [];
+        const pastCount = msgs.filter((m) => !(Number(m.delaySeconds) > 0)).length;
+        const delayedCount = msgs.filter((m) => Number(m.delaySeconds) > 0).length;
+        const dup = scenarios.find((x) => x.pin === parsedScenario.pin);
+
+        resBox.innerHTML = `
+          <div><strong>✓ JSON hợp lệ!</strong></div>
+          <div>• Kịch bản: <strong>${esc(parsedScenario.name)}</strong> (${parsedScenario.app.toUpperCase()} · PIN: <strong>${esc(parsedScenario.pin)}</strong>)</div>
+          <div>• Tổng cuộc trò chuyện: <strong>${parsedScenario.conversations.length}</strong></div>
+          <div>• Chat chính (<em>${esc(mainConv.contactName)}</em>): <strong>${pastCount}</strong> tin quá khứ, <strong>${delayedCount}</strong> tin đến trễ</div>
+          ${dup ? `<div style="color:#f59e0b;">⚠ Lưu ý: PIN "${esc(parsedScenario.pin)}" đang trùng với "${esc(dup.name)}"</div>` : ''}
+          ${pastCount < 5 ? '<div style="color:#f59e0b;">⚠ Cảnh báo: Chat chính hơi ít tin quá khứ (<5 tin), dễ bị nghi!</div>' : ''}
+        `;
+        resBox.classList.remove('hidden');
+        return parsedScenario;
+      } catch (err) {
+        parsedScenario = null;
+        resBox.innerHTML = `<span style="color:#ef4444;">✗ Lỗi: ${esc(err.message)}</span>`;
+        resBox.classList.remove('hidden');
+        return null;
+      }
+    }
+
+    document.getElementById('llm-verify-btn').addEventListener('click', runCheck);
+
+    async function saveParsed(sc) {
+      const dup = scenarios.find((x) => x.pin === sc.pin && x.id !== sc.id);
+      if (dup) {
+        global.SMMain.showToast(`PIN "${sc.pin}" đã trùng với "${dup.name}"`);
+        return false;
+      }
+      await global.SMStorage.saveScenario(sc);
+      await refreshData();
+      renderMainList();
+      global.SMMain.showToast(`Đã nạp kịch bản (PIN: ${sc.pin})!`);
+      return true;
+    }
+
+    document.getElementById('llm-preview-btn').addEventListener('click', () => {
+      const sc = runCheck();
+      if (!sc) return;
+      global.SMMain.previewScenario(
+        sc,
+        async () => { await saveParsed(sc); },
+        () => {}
+      );
+    });
+
+    document.getElementById('llm-save-btn').addEventListener('click', async () => {
+      const sc = runCheck();
+      if (!sc) return;
+      await saveParsed(sc);
     });
   }
 
