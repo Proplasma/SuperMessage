@@ -186,13 +186,18 @@
     if (overlay) overlay.classList.add('hidden');
   }
 
-  function installReloadGuard() {
+  function installKioskGestureGuard() {
+    let startX = 0;
     let startY = 0;
+    let startedAtEdge = false;
+
     document.addEventListener(
       'touchstart',
       (e) => {
         if (e.touches && e.touches.length === 1) {
+          startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
+          startedAtEdge = startX <= 34 || startX >= (window.innerWidth - 34);
         }
       },
       { passive: true }
@@ -202,10 +207,17 @@
       'touchmove',
       (e) => {
         if (!e.touches || e.touches.length !== 1) return;
+        const deltaX = e.touches[0].clientX - startX;
         const deltaY = e.touches[0].clientY - startY;
-        if (deltaY <= 0) return;
 
-        // Walk up to find a scrollable ancestor
+        // Block horizontal edge-swipe back/forward
+        if (startedAtEdge && Math.abs(deltaX) > Math.abs(deltaY)) {
+          e.preventDefault();
+          return;
+        }
+
+        // Block vertical pull-to-refresh
+        if (deltaY <= 0) return;
         let el = e.target;
         let canScrollUp = false;
         while (el && el !== document.body) {
@@ -226,6 +238,65 @@
       if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) {
         e.preventDefault();
       }
+    });
+
+    // Suppress browser context menu on long-press
+    document.addEventListener('contextmenu', (e) => {
+      if (!e.target.closest('input, textarea')) {
+        e.preventDefault();
+      }
+    });
+
+    // Trap Android system/gesture back (popstate) so page never navigates away
+    try {
+      window.history.pushState({ kiosk: true }, '', window.location.href);
+      window.addEventListener('popstate', () => {
+        window.history.pushState({ kiosk: true }, '', window.location.href);
+      });
+    } catch (_) {}
+  }
+
+  function openReactionPicker(anchorEl, emojis, currentReaction, onSelect) {
+    const overlay = document.getElementById('reaction-overlay');
+    const picker = document.getElementById('reaction-picker');
+    if (!overlay || !picker || !anchorEl) return;
+
+    picker.innerHTML = emojis
+      .map(
+        (em) =>
+          `<button type="button" class="reaction-emoji-btn ${currentReaction === em ? 'selected' : ''}" data-emoji="${em}">${em}</button>`
+      )
+      .join('');
+
+    const rect = anchorEl.getBoundingClientRect();
+    const top = Math.max(48, rect.top - 54);
+    const left = Math.max(12, Math.min(window.innerWidth - 280, rect.left));
+    picker.style.top = `${top}px`;
+    picker.style.left = `${left}px`;
+
+    overlay.classList.remove('hidden');
+
+    if (typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(25); } catch (_) {}
+    }
+
+    const close = () => {
+      overlay.classList.add('hidden');
+      overlay.onclick = null;
+    };
+
+    overlay.onclick = (e) => {
+      if (e.target === overlay) close();
+    };
+
+    picker.querySelectorAll('[data-emoji]').forEach((btn) => {
+      btn.onclick = () => {
+        const chosen = btn.getAttribute('data-emoji');
+        close();
+        if (typeof onSelect === 'function') {
+          onSelect(currentReaction === chosen ? '' : chosen);
+        }
+      };
     });
   }
 
@@ -286,7 +357,7 @@
       }
     });
 
-    installReloadGuard();
+    installKioskGestureGuard();
     lockDevice();
   }
 
@@ -297,7 +368,8 @@
     showToast,
     lockDevice,
     simulateNetworkLag,
-    previewScenario
+    previewScenario,
+    openReactionPicker
   };
 
   if (document.readyState === 'loading') {

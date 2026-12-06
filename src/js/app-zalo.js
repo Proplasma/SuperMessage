@@ -198,10 +198,13 @@
         if (m.type === 'image' && m.imageDataUrl) {
           return `
             ${datePill}
-            <div class="zalo-row ${dirClass}">
+            <div class="zalo-row ${dirClass}" style="margin-bottom:${m.reaction ? '14px' : '4px'};">
               ${smallAvatar}
-              <div class="zalo-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
-                <img src="${esc(m.imageDataUrl)}" alt="">
+              <div class="zalo-bubble-wrap" data-react-msg="${esc(m.id)}">
+                <div class="zalo-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
+                  <img src="${esc(m.imageDataUrl)}" alt="">
+                </div>
+                ${m.reaction ? `<span class="zalo-heart-react" data-quick-react="${esc(m.id)}" style="color:inherit;font-size:12px;">${esc(m.reaction)}</span>` : ''}
               </div>
             </div>`;
         }
@@ -209,14 +212,20 @@
         const timeOnly = (m.displayTime || '').split(' ').pop();
         return `
           ${datePill}
-          <div class="zalo-row ${dirClass}" style="margin-bottom:${isLastInGroup ? '8px' : '2px'};">
+          <div class="zalo-row ${dirClass}" style="margin-bottom:${isLastInGroup || m.reaction ? '12px' : '2px'};">
             ${smallAvatar}
-            <div class="zalo-bubble-wrap">
+            <div class="zalo-bubble-wrap" data-react-msg="${esc(m.id)}">
               <div class="zalo-bubble">
                 ${esc(m.text)}
                 ${isLastInGroup && timeOnly ? `<span class="zalo-bubble-time">${esc(timeOnly)}</span>` : ''}
               </div>
-              ${isLastInGroup ? '<span class="zalo-heart-react">♡</span>' : ''}
+              ${
+                m.reaction
+                  ? `<span class="zalo-heart-react" data-quick-react="${esc(m.id)}" style="color:inherit;font-size:12px;cursor:pointer;">${esc(m.reaction)}</span>`
+                  : isLastInGroup
+                  ? `<span class="zalo-heart-react" data-quick-react="${esc(m.id)}" style="cursor:pointer;">♡</span>`
+                  : ''
+              }
             </div>
           </div>`;
       })
@@ -278,6 +287,44 @@
       el.addEventListener('click', () => {
         global.SMMain.openLightbox(el.getAttribute('data-lightbox'));
       });
+    });
+
+    rootEl.querySelectorAll('[data-react-msg]').forEach((el) => {
+      const msgId = el.getAttribute('data-react-msg');
+      const targetMsg = conv.visibleMessages.find((x) => x.id === msgId);
+      if (!targetMsg) return;
+
+      const openPicker = () => {
+        global.SMMain.openReactionPicker(
+          el,
+          ['❤️', '👍', '😆', '😮', '😭', '😡'],
+          targetMsg.reaction || '',
+          (chosen) => {
+            targetMsg.reaction = chosen;
+            renderThread(conv);
+          }
+        );
+      };
+
+      let holdTimer = null;
+      el.addEventListener('touchstart', () => {
+        holdTimer = setTimeout(openPicker, 380);
+      }, { passive: true });
+      ['touchend', 'touchcancel', 'touchmove'].forEach((ev) => {
+        el.addEventListener(ev, () => clearTimeout(holdTimer), { passive: true });
+      });
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        openPicker();
+      });
+
+      const quickBtn = el.querySelector('[data-quick-react]');
+      if (quickBtn) {
+        quickBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openPicker();
+        });
+      }
     });
 
     const form = document.getElementById('zalo-composer-form');

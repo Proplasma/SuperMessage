@@ -35,6 +35,7 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -45,6 +46,7 @@ html, body {
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
+  overscroll-behavior-x: none;
   overscroll-behavior-y: contain;
   font-family: var(--font-sans);
   background: #000000;
@@ -277,4 +279,71 @@ input, textarea, select {
 
 .lag-dialog-btn.primary {
   color: #0084ff;
+}
+
+/* Long-press Reaction Picker */
+.reaction-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.reaction-picker {
+  position: fixed;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  animation: reactionPop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes reactionPop {
+  from { transform: scale(0.75); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.reaction-emoji-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.reaction-emoji-btn.selected {
+  background: rgba(255, 255, 255, 0.14);
+  transform: scale(1.12);
+}
+
+.reaction-emoji-btn:active {
+  transform: scale(1.25);
+}
+
+.msg-bubble-wrap {
+  position: relative;
+}
+
+.msg-reaction-pill {
+  position: absolute;
+  right: 6px;
+  bottom: -10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  z-index: 2;
 }

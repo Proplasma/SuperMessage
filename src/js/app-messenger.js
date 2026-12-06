@@ -238,19 +238,25 @@
         if (m.type === 'image' && m.imageDataUrl) {
           return `
             ${timeDiv}
-            <div class="msg-row ${dirClass}">
+            <div class="msg-row ${dirClass}" style="${m.reaction ? 'margin-bottom:12px;' : ''}">
               ${smallAvatar}
-              <div class="msg-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
-                <img src="${esc(m.imageDataUrl)}" alt="">
+              <div class="msg-bubble-wrap" data-react-msg="${esc(m.id)}">
+                <div class="msg-img-bubble" data-lightbox="${esc(m.imageDataUrl)}">
+                  <img src="${esc(m.imageDataUrl)}" alt="">
+                </div>
+                ${m.reaction ? `<span class="msg-reaction-pill">${esc(m.reaction)}</span>` : ''}
               </div>
             </div>`;
         }
 
         return `
           ${timeDiv}
-          <div class="msg-row ${dirClass}">
+          <div class="msg-row ${dirClass}" style="${m.reaction ? 'margin-bottom:12px;' : ''}">
             ${smallAvatar}
-            <div class="msg-bubble">${esc(m.text)}</div>
+            <div class="msg-bubble-wrap" data-react-msg="${esc(m.id)}">
+              <div class="msg-bubble">${esc(m.text)}</div>
+              ${m.reaction ? `<span class="msg-reaction-pill">${esc(m.reaction)}</span>` : ''}
+            </div>
           </div>`;
       })
       .join('');
@@ -323,6 +329,36 @@
     rootEl.querySelectorAll('[data-lightbox]').forEach((el) => {
       el.addEventListener('click', () => {
         global.SMMain.openLightbox(el.getAttribute('data-lightbox'));
+      });
+    });
+
+    rootEl.querySelectorAll('[data-react-msg]').forEach((el) => {
+      const msgId = el.getAttribute('data-react-msg');
+      const targetMsg = conv.visibleMessages.find((x) => x.id === msgId);
+      if (!targetMsg) return;
+
+      const openPicker = () => {
+        global.SMMain.openReactionPicker(
+          el,
+          ['❤️', '😆', '😮', '😢', '😡', '👍'],
+          targetMsg.reaction || '',
+          (chosen) => {
+            targetMsg.reaction = chosen;
+            renderThread(conv);
+          }
+        );
+      };
+
+      let holdTimer = null;
+      el.addEventListener('touchstart', () => {
+        holdTimer = setTimeout(openPicker, 380);
+      }, { passive: true });
+      ['touchend', 'touchcancel', 'touchmove'].forEach((ev) => {
+        el.addEventListener(ev, () => clearTimeout(holdTimer), { passive: true });
+      });
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        openPicker();
       });
     });
 
