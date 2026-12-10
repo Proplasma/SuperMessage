@@ -2,11 +2,12 @@
 
 **Feature**: `002-persistent-session-and-photo-reply` | **Date**: 2026-12-10
 
-## 1. Extended `Scenario` Field
+## 1. Extended `Scenario` & `SystemSettings` Fields
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `keepSession` | `boolean` | `false` | When `true`, runtime conversation state is persisted in `sessions` store across locks and file reopens |
+| Entity / Field | Type | Default | Description |
+|----------------|------|---------|-------------|
+| `Scenario.keepSession` | `boolean` | `false` | When `true`, runtime conversation state is persisted in `sessions` store across locks and file reopens |
+| `SystemSettings.stealthKeepToast` | `boolean` | `true` | When `true`, battery-pill freeze toggle shows a disguised Gmail heads-up notification instead of a plain toast |
 
 ## 2. New Entity: `SessionSnapshot`
 

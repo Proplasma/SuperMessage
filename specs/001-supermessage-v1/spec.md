@@ -6,7 +6,7 @@
 
 **Last Updated**: 2026-12-06
 
-**Status**: Implemented (v1.1.0)
+**Status**: Implemented (v1.2.2)
 
 **Input**: User description: "Simulate Facebook Messenger and Zalo inside an Android Kiosk Mode Samsung One UI 8.0 interface, behind a One UI PIN lock screen where each PIN launches a pre-configured excuse scenario with delayed incoming messages/missed calls, sound/vibration, dark/light mode, chat color themes, interactive UI, pull-to-refresh protection, lag/error simulation for secondary buttons, rich multi-day histories, LLM quick-import with live preview, JSON export/import, and secret PIN 3693690 for scenario setup."
 

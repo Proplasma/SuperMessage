@@ -12,7 +12,7 @@
 /* Kiosk Mode Resets, Theme Tokens, & Shared Animations */
 :root {
   --sb-height: 30px;
-  --nav-height: 18px;
+  --nav-height: 0px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Dark Mode (Default) */
@@ -114,27 +114,6 @@ input, textarea, select {
 
 .hidden {
   display: none !important;
-}
-
-/* Bottom Gesture Pill */
-.nav-gesture-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: var(--nav-height);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 90;
-}
-
-.nav-gesture-pill {
-  width: 108px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--nav-pill);
 }
 
 /* Lightbox */
@@ -2168,10 +2147,6 @@ input, textarea, select {
       </div>
     </div>
 
-    <!-- One UI 8.0 Bottom Gesture Pill -->
-    <div class="nav-gesture-bar" aria-hidden="true">
-      <div class="nav-gesture-pill"></div>
-    </div>
   </div>
 
   <script>
