@@ -167,8 +167,8 @@
     const bodyEl = document.getElementById('hu-body');
     if (!banner) return;
 
-    badge.textContent = app === 'zalo' ? 'Z' : 'M';
-    badge.style.background = app === 'zalo' ? '#0068ff' : '#0084ff';
+    badge.textContent = app === 'zalo' ? 'Z' : app === 'gmail' ? 'G' : 'M';
+    badge.style.background = app === 'zalo' ? '#0068ff' : app === 'gmail' ? '#ea4335' : '#0084ff';
     if (avatarUrl) {
       avatar.src = avatarUrl;
       avatar.classList.remove('hidden');
@@ -424,12 +424,21 @@
         if (!appScreen || !appScreen.classList.contains('active') || activeIsPreview || !activeScenario) return;
         activeScenario.keepSession = !activeScenario.keepSession;
         await global.SMStorage.saveScenario(activeScenario);
+        const stealth = !globalSettings || globalSettings.stealthKeepToast !== false;
         if (activeScenario.keepSession) {
           await persistActiveSession();
-          showToast('🔒 Đã bật giữ hội thoại');
+          if (stealth) {
+            showHeadsUp('gmail', 'Gmail · Sếp Hùng', 'Nhắc hạn bàn giao báo cáo dự án Q4 trước 17:00 hôm nay', '');
+          } else {
+            showToast('🔒 Đã bật giữ hội thoại');
+          }
         } else {
           await global.SMStorage.deleteSession(activeScenario.id);
-          showToast('Đã tắt giữ hội thoại');
+          if (stealth) {
+            showHeadsUp('gmail', 'Gmail · Google Workspace', 'Đã đồng bộ xong hộp thư đến (2 phút trước)', '');
+          } else {
+            showToast('Đã tắt giữ hội thoại');
+          }
         }
         if (typeof navigator.vibrate === 'function') {
           try { navigator.vibrate(35); } catch (_) {}

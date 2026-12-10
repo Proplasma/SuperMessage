@@ -64,6 +64,7 @@
       fallbackBattery: 78,
       soundEnabled: true,
       vibrationEnabled: true,
+      stealthKeepToast: true,
       seededDemo: false
     };
     const db = await openDB();

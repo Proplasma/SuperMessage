@@ -2242,6 +2242,7 @@ input, textarea, select {
       fallbackBattery: 78,
       soundEnabled: true,
       vibrationEnabled: true,
+      stealthKeepToast: true,
       seededDemo: false
     };
     const db = await openDB();
@@ -4546,6 +4547,9 @@ input, textarea, select {
               <input id="set-vibrate" type="checkbox" ${settings.vibrationEnabled ? 'checked' : ''}> Rung
             </label>
           </div>
+          <label style="font-size:13.5px;display:flex;align-items:center;gap:8px;padding-top:2px;">
+            <input id="set-stealth-toast" type="checkbox" ${settings.stealthKeepToast !== false ? 'checked' : ''}> Ẩn thông báo giữ tin bằng Gmail giả (mặc định)
+          </label>
         </div>
 
         <div class="setup-card">
@@ -4644,6 +4648,7 @@ input, textarea, select {
       settings.fallbackBattery = Math.max(1, Math.min(100, Number(document.getElementById('set-battery').value) || 78));
       settings.soundEnabled = document.getElementById('set-sound').checked;
       settings.vibrationEnabled = document.getElementById('set-vibrate').checked;
+      settings.stealthKeepToast = document.getElementById('set-stealth-toast').checked;
       await global.SMStorage.saveSettings(settings);
       global.SMMain.applyTheme(settings.defaultTheme);
       global.SMTelemetry.setFallbackBattery(settings.fallbackBattery);
@@ -4655,6 +4660,7 @@ input, textarea, select {
     document.getElementById('set-battery').addEventListener('change', savePrefs);
     document.getElementById('set-sound').addEventListener('change', savePrefs);
     document.getElementById('set-vibrate').addEventListener('change', savePrefs);
+    document.getElementById('set-stealth-toast').addEventListener('change', savePrefs);
 
     document.getElementById('setup-export-btn').addEventListener('click', async () => {
       const bundle = await global.SMStorage.exportAll();
@@ -5344,8 +5350,8 @@ YÊU CẦU BẮT BUỘC:
     const bodyEl = document.getElementById('hu-body');
     if (!banner) return;
 
-    badge.textContent = app === 'zalo' ? 'Z' : 'M';
-    badge.style.background = app === 'zalo' ? '#0068ff' : '#0084ff';
+    badge.textContent = app === 'zalo' ? 'Z' : app === 'gmail' ? 'G' : 'M';
+    badge.style.background = app === 'zalo' ? '#0068ff' : app === 'gmail' ? '#ea4335' : '#0084ff';
     if (avatarUrl) {
       avatar.src = avatarUrl;
       avatar.classList.remove('hidden');
@@ -5601,12 +5607,21 @@ YÊU CẦU BẮT BUỘC:
         if (!appScreen || !appScreen.classList.contains('active') || activeIsPreview || !activeScenario) return;
         activeScenario.keepSession = !activeScenario.keepSession;
         await global.SMStorage.saveScenario(activeScenario);
+        const stealth = !globalSettings || globalSettings.stealthKeepToast !== false;
         if (activeScenario.keepSession) {
           await persistActiveSession();
-          showToast('🔒 Đã bật giữ hội thoại');
+          if (stealth) {
+            showHeadsUp('gmail', 'Gmail · Sếp Hùng', 'Nhắc hạn bàn giao báo cáo dự án Q4 trước 17:00 hôm nay', '');
+          } else {
+            showToast('🔒 Đã bật giữ hội thoại');
+          }
         } else {
           await global.SMStorage.deleteSession(activeScenario.id);
-          showToast('Đã tắt giữ hội thoại');
+          if (stealth) {
+            showHeadsUp('gmail', 'Gmail · Google Workspace', 'Đã đồng bộ xong hộp thư đến (2 phút trước)', '');
+          } else {
+            showToast('Đã tắt giữ hội thoại');
+          }
         }
         if (typeof navigator.vibrate === 'function') {
           try { navigator.vibrate(35); } catch (_) {}

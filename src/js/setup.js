@@ -95,6 +95,9 @@
               <input id="set-vibrate" type="checkbox" ${settings.vibrationEnabled ? 'checked' : ''}> Rung
             </label>
           </div>
+          <label style="font-size:13.5px;display:flex;align-items:center;gap:8px;padding-top:2px;">
+            <input id="set-stealth-toast" type="checkbox" ${settings.stealthKeepToast !== false ? 'checked' : ''}> Ẩn thông báo giữ tin bằng Gmail giả (mặc định)
+          </label>
         </div>
 
         <div class="setup-card">
@@ -193,6 +196,7 @@
       settings.fallbackBattery = Math.max(1, Math.min(100, Number(document.getElementById('set-battery').value) || 78));
       settings.soundEnabled = document.getElementById('set-sound').checked;
       settings.vibrationEnabled = document.getElementById('set-vibrate').checked;
+      settings.stealthKeepToast = document.getElementById('set-stealth-toast').checked;
       await global.SMStorage.saveSettings(settings);
       global.SMMain.applyTheme(settings.defaultTheme);
       global.SMTelemetry.setFallbackBattery(settings.fallbackBattery);
@@ -204,6 +208,7 @@
     document.getElementById('set-battery').addEventListener('change', savePrefs);
     document.getElementById('set-sound').addEventListener('change', savePrefs);
     document.getElementById('set-vibrate').addEventListener('change', savePrefs);
+    document.getElementById('set-stealth-toast').addEventListener('change', savePrefs);
 
     document.getElementById('setup-export-btn').addEventListener('click', async () => {
       const bundle = await global.SMStorage.exportAll();
