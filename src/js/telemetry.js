@@ -92,12 +92,31 @@
     });
   }
 
-  function init(initialFallbackBattery, onTripleTap) {
+  function bindBatteryLongPress(cb) {
+    const pill = document.querySelector('.sb-battery-pill');
+    if (!pill) return;
+    let holdTimer = null;
+    const start = () => {
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        if (typeof cb === 'function') cb();
+      }, 600);
+    };
+    const cancel = () => clearTimeout(holdTimer);
+
+    pill.addEventListener('touchstart', start, { passive: true });
+    ['touchend', 'touchcancel', 'touchmove'].forEach((ev) => pill.addEventListener(ev, cancel, { passive: true }));
+    pill.addEventListener('mousedown', start);
+    ['mouseup', 'mouseleave'].forEach((ev) => pill.addEventListener(ev, cancel));
+  }
+
+  function init(initialFallbackBattery, onTripleTap, onBatteryLongPress) {
     fallbackPct = Number(initialFallbackBattery) || 78;
     updateClockDOM();
     setInterval(updateClockDOM, 1000);
     initBattery();
     bindTripleTapClock(onTripleTap);
+    bindBatteryLongPress(onBatteryLongPress);
   }
 
   global.SMTelemetry = {

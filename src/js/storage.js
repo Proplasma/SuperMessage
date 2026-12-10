@@ -4,9 +4,10 @@
  */
 (function (global) {
   const DB_NAME = 'SuperMessageDB';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE_SCENARIOS = 'scenarios';
   const STORE_SETTINGS = 'settings';
+  const STORE_SESSIONS = 'sessions';
   const LS_KEY = 'supermessage_fallback_v1';
 
   let dbPromise = null;
@@ -27,6 +28,9 @@
           }
           if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
             db.createObjectStore(STORE_SETTINGS, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_SESSIONS)) {
+            db.createObjectStore(STORE_SESSIONS, { keyPath: 'scenarioId' });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -225,6 +229,57 @@
     }
   }
 
+  async function getSession(scenarioId) {
+    const db = await openDB();
+    if (!db) {
+      const ls = readLS();
+      return (ls.sessions && ls.sessions[scenarioId]) || null;
+    }
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_SESSIONS, 'readonly');
+      const req = tx.objectStore(STORE_SESSIONS).get(scenarioId);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  async function saveSession(snapshot) {
+    if (!snapshot || !snapshot.scenarioId) return null;
+    const item = Object.assign({}, snapshot, { updatedAt: Date.now() });
+    const db = await openDB();
+    if (!db) {
+      const ls = readLS();
+      ls.sessions = ls.sessions || {};
+      ls.sessions[item.scenarioId] = item;
+      writeLS(ls);
+      return item;
+    }
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_SESSIONS, 'readwrite');
+      tx.objectStore(STORE_SESSIONS).put(item);
+      tx.oncomplete = () => resolve(item);
+      tx.onerror = () => resolve(item);
+    });
+  }
+
+  async function deleteSession(scenarioId) {
+    const db = await openDB();
+    if (!db) {
+      const ls = readLS();
+      if (ls.sessions) {
+        delete ls.sessions[scenarioId];
+        writeLS(ls);
+      }
+      return;
+    }
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_SESSIONS, 'readwrite');
+      tx.objectStore(STORE_SESSIONS).delete(scenarioId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }
+
   global.SMStorage = {
     getSettings,
     saveSettings,
@@ -232,6 +287,9 @@
     saveScenario,
     deleteScenario,
     findScenarioByPin,
+    getSession,
+    saveSession,
+    deleteSession,
     exportAll,
     importBundle,
     validateExportBundle

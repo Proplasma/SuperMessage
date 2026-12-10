@@ -5,6 +5,10 @@
   let headsUpTimer = null;
   let toastTimer = null;
   let globalSettings = null;
+  let activeScenario = null;
+  let activeIsPreview = false;
+  let activeDeliveredIds = [];
+  let latestSessionConvs = null;
 
   function applyTheme(theme) {
     const appEl = document.getElementById('app');
@@ -26,6 +30,10 @@
   function lockDevice() {
     global.SMScheduler.clearAll();
     hideHeadsUp();
+    activeScenario = null;
+    activeIsPreview = false;
+    activeDeliveredIds = [];
+    latestSessionConvs = null;
     const pvBar = document.getElementById('preview-bar');
     if (pvBar) pvBar.classList.add('hidden');
     applyTheme(globalSettings ? globalSettings.defaultTheme : 'dark');
@@ -33,7 +41,30 @@
     showScreen('screen-lock');
   }
 
-  function launchScenario(scenario, isPreview) {
+  async function persistActiveSession() {
+    if (!activeScenario || activeIsPreview || !activeScenario.keepSession || !latestSessionConvs) return;
+    await global.SMStorage.saveSession({
+      scenarioId: activeScenario.id,
+      conversations: latestSessionConvs,
+      deliveredIds: activeDeliveredIds
+    });
+  }
+
+  async function launchScenario(scenario, isPreview) {
+    activeScenario = scenario;
+    activeIsPreview = Boolean(isPreview);
+    activeDeliveredIds = [];
+    latestSessionConvs = null;
+
+    let restoredConvs = null;
+    if (!activeIsPreview && scenario.keepSession) {
+      const snapshot = await global.SMStorage.getSession(scenario.id);
+      if (snapshot && Array.isArray(snapshot.conversations)) {
+        restoredConvs = snapshot.conversations;
+        activeDeliveredIds = Array.isArray(snapshot.deliveredIds) ? snapshot.deliveredIds.slice() : [];
+      }
+    }
+
     const theme =
       scenario.themeMode && scenario.themeMode !== 'system'
         ? scenario.themeMode
@@ -51,16 +82,31 @@
     zaloRoot.classList.toggle('hidden', !isZalo);
 
     const controller = isZalo ? global.SMZalo : global.SMMessenger;
-    controller.mount(isZalo ? zaloRoot : msgRoot, scenario);
+    const onSessionChange = (convs) => {
+      latestSessionConvs = convs;
+      persistActiveSession();
+    };
+
+    latestSessionConvs = controller.mount(isZalo ? zaloRoot : msgRoot, scenario, restoredConvs, onSessionChange);
+    if (!activeIsPreview && scenario.keepSession && !restoredConvs) {
+      persistActiveSession();
+    }
     showScreen('screen-app');
 
-    global.SMScheduler.scheduleScenario(scenario, {
-      onTyping: (convId, isTyping) => controller.setTyping(convId, isTyping),
-      onDeliver: (convId, msg) => {
-        global.SMAudio.notify(scenario.app);
-        controller.deliverMessage(convId, msg);
-      }
-    });
+    global.SMScheduler.scheduleScenario(
+      scenario,
+      {
+        onTyping: (convId, isTyping) => controller.setTyping(convId, isTyping),
+        onDeliver: (convId, msg) => {
+          if (msg && msg.id && !activeDeliveredIds.includes(msg.id)) {
+            activeDeliveredIds.push(msg.id);
+          }
+          global.SMAudio.notify(scenario.app);
+          controller.deliverMessage(convId, msg);
+        }
+      },
+      activeDeliveredIds
+    );
   }
 
   function previewScenario(scenario, onConfirmSave, onClosePreview) {
@@ -300,6 +346,47 @@
     });
   }
 
+  function compressImageFile(file, maxDim = 1080, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      if (!file) {
+        reject(new Error('Không có file ảnh'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Không thể đọc ảnh'));
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (_) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function openLightbox(src) {
     const lb = document.getElementById('lightbox');
     const img = document.getElementById('lightbox-img');
@@ -324,12 +411,31 @@
 
     applyTheme(globalSettings.defaultTheme || 'dark');
     global.SMAudio.setPreferences(globalSettings.soundEnabled, globalSettings.vibrationEnabled);
-    global.SMTelemetry.init(globalSettings.fallbackBattery, () => {
-      const lockScreen = document.getElementById('screen-lock');
-      if (lockScreen && !lockScreen.classList.contains('active')) {
-        lockDevice();
+    global.SMTelemetry.init(
+      globalSettings.fallbackBattery,
+      () => {
+        const lockScreen = document.getElementById('screen-lock');
+        if (lockScreen && !lockScreen.classList.contains('active')) {
+          lockDevice();
+        }
+      },
+      async () => {
+        const appScreen = document.getElementById('screen-app');
+        if (!appScreen || !appScreen.classList.contains('active') || activeIsPreview || !activeScenario) return;
+        activeScenario.keepSession = !activeScenario.keepSession;
+        await global.SMStorage.saveScenario(activeScenario);
+        if (activeScenario.keepSession) {
+          await persistActiveSession();
+          showToast('🔒 Đã bật giữ hội thoại');
+        } else {
+          await global.SMStorage.deleteSession(activeScenario.id);
+          showToast('Đã tắt giữ hội thoại');
+        }
+        if (typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate(35); } catch (_) {}
+        }
       }
-    });
+    );
 
     global.SMLockScreen.init({
       onUnlockScenario: launchScenario,
@@ -369,7 +475,8 @@
     lockDevice,
     simulateNetworkLag,
     previewScenario,
-    openReactionPicker
+    openReactionPicker,
+    compressImageFile
   };
 
   if (document.readyState === 'loading') {

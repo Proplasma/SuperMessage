@@ -16,6 +16,13 @@
   let activeConvId = null;
   let searchQuery = '';
   let typingConvIds = new Set();
+  let onSessionChange = null;
+
+  function notifyChange() {
+    if (typeof onSessionChange === 'function') {
+      onSessionChange(sessionConvs);
+    }
+  }
 
   function esc(str) {
     return String(str || '')
@@ -301,9 +308,10 @@
           <button type="button" class="msg-composer-btn" aria-label="Camera" data-lag-action="Đang mở máy ảnh...">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
           </button>
-          <button type="button" class="msg-composer-btn" aria-label="Ảnh" data-lag-action="Đang tải thư viện ảnh...">
+          <button type="button" id="msg-photo-btn" class="msg-composer-btn" aria-label="Ảnh">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           </button>
+          <input type="file" id="msg-photo-input" accept="image/*" class="hidden">
           <button type="button" class="msg-composer-btn" aria-label="Mic" data-lag-action="Đang kiểm tra micro...">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
           </button>
@@ -344,6 +352,7 @@
           targetMsg.reaction || '',
           (chosen) => {
             targetMsg.reaction = chosen;
+            notifyChange();
             renderThread(conv);
           }
         );
@@ -373,6 +382,31 @@
         : '<span style="font-size:19px;">👍</span>';
     });
 
+    const photoBtn = document.getElementById('msg-photo-btn');
+    const photoInput = document.getElementById('msg-photo-input');
+    if (photoBtn && photoInput) {
+      photoBtn.addEventListener('click', () => photoInput.click());
+      photoInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await global.SMMain.compressImageFile(file);
+          conv.visibleMessages.push({
+            id: 'live-img-' + Date.now(),
+            type: 'image',
+            direction: 'outgoing',
+            text: '',
+            imageDataUrl: dataUrl,
+            displayTime: global.SMTelemetry.getNowHHMM()
+          });
+          notifyChange();
+          renderThread(conv);
+        } catch (err) {
+          global.SMMain.showToast(err.message || 'Không thể gửi ảnh');
+        }
+      });
+    }
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = (input.value || '').trim();
@@ -385,6 +419,7 @@
         displayTime: global.SMTelemetry.getNowHHMM()
       };
       conv.visibleMessages.push(outgoing);
+      notifyChange();
       renderThread(conv);
     });
   }
@@ -394,20 +429,27 @@
     if (!conv) return;
     conv.unreadCount = 0;
     activeConvId = convId;
+    notifyChange();
     renderThread(conv);
   }
 
-  function mount(container, scenario) {
+  function mount(container, scenario, restoredConvs, sessionChangeCb) {
     rootEl = container;
     activeConvId = null;
     searchQuery = '';
     typingConvIds.clear();
-    sessionConvs = (scenario.conversations || []).map((c) =>
-      Object.assign({}, c, {
-        visibleMessages: (c.messages || []).filter((m) => !(Number(m.delaySeconds) > 0))
-      })
-    );
+    onSessionChange = sessionChangeCb || null;
+    if (Array.isArray(restoredConvs)) {
+      sessionConvs = JSON.parse(JSON.stringify(restoredConvs));
+    } else {
+      sessionConvs = (scenario.conversations || []).map((c) =>
+        Object.assign({}, c, {
+          visibleMessages: (c.messages || []).filter((m) => !(Number(m.delaySeconds) > 0))
+        })
+      );
+    }
     renderChatList();
+    return sessionConvs;
   }
 
   function setTyping(convId, isTyping) {
@@ -428,9 +470,11 @@
     conv.visibleMessages.push(msg);
 
     if (activeConvId === convId) {
+      notifyChange();
       renderThread(conv);
     } else {
       conv.unreadCount = (conv.unreadCount || 0) + 1;
+      notifyChange();
       if (!activeConvId) renderChatList();
       const body =
         msg.type === 'image'

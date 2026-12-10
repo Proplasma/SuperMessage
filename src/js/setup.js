@@ -44,10 +44,12 @@
             <span class="setup-pill ${s.app === 'zalo' ? 'zalo' : ''}">${s.app === 'zalo' ? 'Zalo' : 'Messenger'}</span>
             <span>PIN: <strong>${esc(s.pin)}</strong></span>
             <span>· ${(s.conversations || []).length} chat</span>
+            ${s.keepSession ? '<span class="setup-pill" style="background:rgba(34,197,94,0.18);color:#4ade80;">🔒 Đang giữ</span>' : ''}
           </div>
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0;">
+        <div style="display:flex;gap:5px;flex-shrink:0;">
           <button type="button" class="setup-btn secondary sm" data-preview-id="${esc(s.id)}">👁️ Thử</button>
+          <button type="button" class="setup-btn secondary sm" data-reset-id="${esc(s.id)}" title="Reset về kịch bản gốc">↻</button>
           <button type="button" class="setup-btn secondary sm" data-edit-id="${esc(s.id)}">Sửa</button>
           <button type="button" class="setup-btn danger sm" data-del-id="${esc(s.id)}">Xoá</button>
         </div>
@@ -158,6 +160,13 @@
       });
     });
 
+    rootEl.querySelectorAll('[data-reset-id]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await global.SMStorage.deleteSession(btn.getAttribute('data-reset-id'));
+        global.SMMain.showToast('Đã reset hội thoại về kịch bản gốc');
+      });
+    });
+
     rootEl.querySelectorAll('[data-edit-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const found = scenarios.find((s) => s.id === btn.getAttribute('data-edit-id'));
@@ -170,7 +179,9 @@
 
     rootEl.querySelectorAll('[data-del-id]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        await global.SMStorage.deleteScenario(btn.getAttribute('data-del-id'));
+        const delId = btn.getAttribute('data-del-id');
+        await global.SMStorage.deleteScenario(delId);
+        await global.SMStorage.deleteSession(delId);
         await refreshData();
         renderMainList();
         global.SMMain.showToast('Đã xoá kịch bản');
@@ -338,6 +349,9 @@
               <option value="light" ${sc.themeMode === 'light' ? 'selected' : ''}>Luôn Sáng (Light)</option>
             </select>
           </div>
+          <label style="font-size:13.5px;display:flex;align-items:center;gap:8px;padding-top:4px;">
+            <input id="ed-keep-session" type="checkbox" ${sc.keepSession ? 'checked' : ''}> 🔒 Giữ hội thoại (không reset khi mở lại)
+          </label>
         </div>
 
         ${convsHtml}
@@ -355,6 +369,7 @@
     document.getElementById('ed-pin').addEventListener('input', (e) => { sc.pin = e.target.value.replace(/\D/g, ''); });
     document.getElementById('ed-app').addEventListener('change', (e) => { sc.app = e.target.value; });
     document.getElementById('ed-theme').addEventListener('change', (e) => { sc.themeMode = e.target.value; });
+    document.getElementById('ed-keep-session').addEventListener('change', (e) => { sc.keepSession = e.target.checked; });
 
     rootEl.querySelectorAll('[data-conv-field]').forEach((el) => {
       el.addEventListener('input', () => {
@@ -472,6 +487,7 @@
         return;
       }
       await global.SMStorage.saveScenario(sc);
+      await global.SMStorage.deleteSession(sc.id);
       await refreshData();
       renderMainList();
       global.SMMain.showToast('Đã lưu kịch bản!');
@@ -669,6 +685,7 @@ YÊU CẦU BẮT BUỘC:
         return false;
       }
       await global.SMStorage.saveScenario(sc);
+      await global.SMStorage.deleteSession(sc.id);
       await refreshData();
       renderMainList();
       global.SMMain.showToast(`Đã nạp kịch bản (PIN: ${sc.pin})!`);

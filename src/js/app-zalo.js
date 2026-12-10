@@ -16,6 +16,13 @@
   let activeConvId = null;
   let searchQuery = '';
   let typingConvIds = new Set();
+  let onSessionChange = null;
+
+  function notifyChange() {
+    if (typeof onSessionChange === 'function') {
+      onSessionChange(sessionConvs);
+    }
+  }
 
   function esc(str) {
     return String(str || '')
@@ -271,6 +278,7 @@
           <button type="submit" id="zalo-send-btn" class="zalo-send-btn" aria-label="Ảnh / Gửi">
             <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="#f59e0b"/><path d="M21 15l-5-5L5 21"/></svg>
           </button>
+          <input type="file" id="zalo-photo-input" accept="image/*" class="hidden">
         </form>
       </div>
     `;
@@ -301,6 +309,7 @@
           targetMsg.reaction || '',
           (chosen) => {
             targetMsg.reaction = chosen;
+            notifyChange();
             renderThread(conv);
           }
         );
@@ -339,11 +348,34 @@
       }
     });
 
+    const photoInput = document.getElementById('zalo-photo-input');
+    if (photoInput) {
+      photoInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await global.SMMain.compressImageFile(file);
+          conv.visibleMessages.push({
+            id: 'live-img-' + Date.now(),
+            type: 'image',
+            direction: 'outgoing',
+            text: '',
+            imageDataUrl: dataUrl,
+            displayTime: global.SMTelemetry.getNowHHMM()
+          });
+          notifyChange();
+          renderThread(conv);
+        } catch (err) {
+          global.SMMain.showToast(err.message || 'Không thể gửi ảnh');
+        }
+      });
+    }
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = (input.value || '').trim();
       if (!text) {
-        global.SMMain.simulateNetworkLag('Đang tải thư viện ảnh...');
+        if (photoInput) photoInput.click();
         return;
       }
       conv.visibleMessages.push({
@@ -354,6 +386,7 @@
         imageDataUrl: '',
         displayTime: global.SMTelemetry.getNowHHMM()
       });
+      notifyChange();
       renderThread(conv);
     });
   }
@@ -363,20 +396,27 @@
     if (!conv) return;
     conv.unreadCount = 0;
     activeConvId = convId;
+    notifyChange();
     renderThread(conv);
   }
 
-  function mount(container, scenario) {
+  function mount(container, scenario, restoredConvs, sessionChangeCb) {
     rootEl = container;
     activeConvId = null;
     searchQuery = '';
     typingConvIds.clear();
-    sessionConvs = (scenario.conversations || []).map((c) =>
-      Object.assign({}, c, {
-        visibleMessages: (c.messages || []).filter((m) => !(Number(m.delaySeconds) > 0))
-      })
-    );
+    onSessionChange = sessionChangeCb || null;
+    if (Array.isArray(restoredConvs)) {
+      sessionConvs = JSON.parse(JSON.stringify(restoredConvs));
+    } else {
+      sessionConvs = (scenario.conversations || []).map((c) =>
+        Object.assign({}, c, {
+          visibleMessages: (c.messages || []).filter((m) => !(Number(m.delaySeconds) > 0))
+        })
+      );
+    }
     renderChatList();
+    return sessionConvs;
   }
 
   function setTyping(convId, isTyping) {
@@ -397,9 +437,11 @@
     conv.visibleMessages.push(msg);
 
     if (activeConvId === convId) {
+      notifyChange();
       renderThread(conv);
     } else {
       conv.unreadCount = (conv.unreadCount || 0) + 1;
+      notifyChange();
       if (!activeConvId) renderChatList();
       const body =
         msg.type === 'image'

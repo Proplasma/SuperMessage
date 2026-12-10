@@ -12,15 +12,16 @@
     timers = [];
   }
 
-  function scheduleScenario(scenario, handlers) {
+  function scheduleScenario(scenario, handlers, deliveredIds) {
     clearAll();
     if (!scenario || !Array.isArray(scenario.conversations)) return;
+    const deliveredSet = new Set(Array.isArray(deliveredIds) ? deliveredIds : []);
 
     for (const conv of scenario.conversations) {
       if (!Array.isArray(conv.messages)) continue;
       for (const msg of conv.messages) {
         const delaySec = Number(msg.delaySeconds) || 0;
-        if (delaySec <= 0) continue;
+        if (delaySec <= 0 || deliveredSet.has(msg.id)) continue;
 
         const delayMs = delaySec * 1000;
         // Show typing indicator 1.1s before arrival for text/image if delay >= 2s
